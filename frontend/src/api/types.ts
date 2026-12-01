@@ -348,3 +348,111 @@ export interface ErrorResponse {
   error: ErrorDetail;
 }
 
+// ============================================================================
+// Shared Async Job Types (Contract §5.2 - §5.3)
+// ============================================================================
+
+export type JobState = "queued" | "running" | "completed" | "failed";
+
+export interface AcceptedJobResponse {
+  status: "accepted";
+  calculator: string;
+  job_id: string;
+  job_state: "queued";
+}
+
+export interface JobErrorDetail {
+  code: string;
+  message: string;
+}
+
+export interface JobStatusResponse<TResult = unknown> {
+  job_id: string;
+  job_state: JobState;
+  result?: ResponseEnvelope<TResult>;
+  error?: JobErrorDetail;
+}
+
+// ============================================================================
+// Signals & Systems: Convolution Types
+// ============================================================================
+
+export type ContinuousSignalPreset =
+  | "rect"
+  | "step"
+  | "exp_decay"
+  | "ramp"
+  | "triangle"
+  | "sine_pulse";
+
+export interface ContinuousSignalInput {
+  kind: "preset" | "expression";
+  preset?: ContinuousSignalPreset;
+  amplitude?: number;
+  shift?: number;
+  width?: number;
+  decay?: number;
+  frequency?: number;
+  expression?: string;
+}
+
+export interface ContinuousConvolutionRequest {
+  mode: "continuous";
+  x_signal: ContinuousSignalInput;
+  h_signal: ContinuousSignalInput;
+  t_start?: number;
+  t_end?: number;
+  num_points?: number;
+}
+
+export interface DiscreteSequenceInput {
+  kind: "sequence" | "expression";
+  values?: number[];
+  start_index?: number;
+  expression?: string;
+  n_start?: number;
+  n_end?: number;
+}
+
+export interface DiscreteConvolutionRequest {
+  mode: "discrete";
+  x_sequence: DiscreteSequenceInput;
+  h_sequence: DiscreteSequenceInput;
+}
+
+export type ConvolutionRequest = ContinuousConvolutionRequest | DiscreteConvolutionRequest;
+
+export interface ConvolutionPlotData {
+  mode: "continuous" | "discrete";
+  x: number[];
+  x_values: number[];
+  h: number[];
+  h_values: number[];
+  y: number[];
+  y_values: number[];
+  x_label: string;
+  h_label: string;
+  y_label: string;
+}
+
+export interface ConvolutionResults {
+  mode: "continuous" | "discrete";
+  x_expression: string;
+  h_expression: string;
+  x_latex: string;
+  h_latex: string;
+  y_start: number;
+  y_end: number;
+  y_length: number;
+  y_start_index: number | null;
+  dt: number | null;
+  peak_value: number | null;
+  peak_magnitude: number | null;
+  peak_at: number | null;
+  energy: number | null;
+  area_or_sum: number | null;
+}
+
+export type ConvolutionSyncResponse = ResponseEnvelope<ConvolutionResults>;
+export type ConvolutionPostResponse = ConvolutionSyncResponse | AcceptedJobResponse;
+

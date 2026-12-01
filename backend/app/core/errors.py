@@ -74,13 +74,14 @@ def clean_path(loc: tuple) -> List[Union[str, int]]:
     path: List[Union[str, int]] = []
     # Skip leading 'body'
     start_idx = 1 if len(loc) > 0 and loc[0] == "body" else 0
-    for item in loc[start_idx:]:
+    for idx, item in enumerate(loc[start_idx:]):
         # Ignore union markers or internal validator names if any
         if isinstance(item, str):
             if (
                 item.startswith("function-")
                 or item.startswith("constrained-")
                 or item in ("union", "discriminator")
+                or (idx == 0 and item in ("continuous", "discrete") and len(loc) > start_idx + 1)
             ):
                 continue
         path.append(item)

@@ -8,6 +8,7 @@ import { RouthHurwitzPage } from "@/features/control/routh_hurwitz/RouthHurwitzP
 import { RootLocusPage } from "@/features/control/root_locus/RootLocusPage";
 import { StateSpaceToTfPage } from "@/features/control/state_space_to_transfer_function/StateSpaceToTfPage";
 import { TimeDomainPage } from "@/features/control/time_domain/TimeDomainPage";
+import { ConvolutionPage } from "@/features/signals/convolution/ConvolutionPage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -50,6 +51,10 @@ export const router = createBrowserRouter([
       {
         path: "control/time-domain",
         element: <TimeDomainPage />,
+      },
+      {
+        path: "signals/convolution",
+        element: <ConvolutionPage />,
       },
       {
         path: "*",

@@ -1,0 +1,134 @@
+{
+  "calculator": "signals.convolution",
+  "mode": "discrete",
+  "request": {
+    "mode": "discrete",
+    "x_sequence": {
+      "kind": "sequence",
+      "values": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "start_index": 0
+    },
+    "h_sequence": {
+      "kind": "sequence",
+      "values": [
+        1.0,
+        -1.0,
+        2.0
+      ],
+      "start_index": -1
+    }
+  },
+  "response": {
+    "status": "success",
+    "calculator": "signals.convolution",
+    "results": {
+      "mode": "discrete",
+      "x_expression": "[1, 2, 3] (n0 = 0)",
+      "h_expression": "[1, -1, 2] (n0 = -1)",
+      "x_latex": "\\left[1, 2, 3\\right],\\; n_0 = 0",
+      "h_latex": "\\left[1, -1, 2\\right],\\; n_0 = -1",
+      "y_start": -1.0,
+      "y_end": 3.0,
+      "y_length": 5,
+      "y_start_index": -1,
+      "dt": null,
+      "peak_value": 6.0,
+      "peak_magnitude": 6.0,
+      "peak_at": 3.0,
+      "energy": 48.0,
+      "area_or_sum": 12.0
+    },
+    "plots": [
+      {
+        "id": "convolution",
+        "type": "convolution",
+        "title": "Discrete-Time Convolution y[n] = (x * h)[n]",
+        "data": {
+          "mode": "discrete",
+          "x": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "x_values": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "h": [
+            -1.0,
+            0.0,
+            1.0
+          ],
+          "h_values": [
+            1.0,
+            -1.0,
+            2.0
+          ],
+          "y": [
+            -1.0,
+            0.0,
+            1.0,
+            2.0,
+            3.0
+          ],
+          "y_values": [
+            1.0,
+            1.0,
+            3.0,
+            1.0,
+            6.0
+          ],
+          "x_label": "x[n]",
+          "h_label": "h[n]",
+          "y_label": "y[n] = (x * h)[n]"
+        }
+      }
+    ],
+    "tables": [
+      {
+        "id": "convolution-samples",
+        "title": "Discrete Output Sequence y[n]",
+        "columns": [
+          {
+            "key": "n",
+            "label": "Index n",
+            "unit": null
+          },
+          {
+            "key": "y",
+            "label": "y[n]",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "n": -1,
+            "y": 1.0
+          },
+          {
+            "n": 0,
+            "y": 1.0
+          },
+          {
+            "n": 1,
+            "y": 3.0
+          },
+          {
+            "n": 2,
+            "y": 1.0
+          },
+          {
+            "n": 3,
+            "y": 6.0
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

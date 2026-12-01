@@ -1,3 +1,4 @@
+import os
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -25,6 +26,12 @@ class Settings(BaseSettings):
     # Execution pools
     SYNC_WORKER_POOL_SIZE: int = 2
     SYNC_TIMEOUT_SECONDS: int = 30
+    ASYNC_WORKER_POOL_SIZE: int = max(1, min(4, (os.cpu_count() or 2) - 1))
+    ASYNC_TIMEOUT_SECONDS: int = 120
+    JOB_QUEUE_MAX_PENDING: int = 10
+    JOB_RETENTION_SECONDS: int = 1800
+    QUEUE_FULL_RETRY_AFTER: int = 10
+    JOB_SWEEP_INTERVAL_SECONDS: int = 30
 
 
 settings = Settings()

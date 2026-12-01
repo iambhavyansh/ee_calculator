@@ -8,6 +8,7 @@ from backend.app.api.v1.router import v1_router
 from backend.app.config import settings
 from backend.app.core.errors import register_error_handlers
 from backend.app.core.execution.pools import execution_pool_manager
+from backend.app.jobs.manager import job_manager
 from backend.app.logging_config import setup_logging
 from backend.app.registry.calculator_registry import registry
 
@@ -26,13 +27,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     for meta in registry.get_all_metadata():
         logger.info("Registered calculator: %s (%s)", meta.id, meta.name)
 
-    # 3. Start worker process pool
+    # 3. Start worker process pools and async job manager
     execution_pool_manager.start()
+    job_manager.start()
 
     yield
 
     # 4. Graceful shutdown
-    logger.info("Shutting down worker pools...")
+    logger.info("Shutting down async job manager and worker pools...")
+    await job_manager.shutdown()
     execution_pool_manager.shutdown()
 
 

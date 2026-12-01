@@ -944,3 +944,20 @@ schemas are finalized with each calculator's implementation.
   - `domain`, `dt`, `loop_mode`, `input_type`, `is_stable`, `time_range` (`start`, `end`, `num_points`), `metrics` (`rise_time`, `settling_time`, `peak_time`, `peak_value`, `overshoot_pct`, `steady_state_value`, `steady_state_error`), `expression_parsed` (`{ text, latex } | null`).
 - **Response `plots[0]`:** `id: "time-response"`, `type: "time_response"`, `data: { domain, dt, time, response, input }`.
 - **Warning codes:** `SYSTEM_UNSTABLE`, `MARGINALLY_STABLE_SYSTEM`, `IMPROPER_TRANSFER_FUNCTION`, `NOT_SETTLED_WITHIN_HORIZON`, `IMPULSE_NUMERICAL_APPROXIMATION`.
+
+### 13.7 `signals.convolution` — Convolution Response (`POST /api/v1/signals/convolution`) & `GET /api/v1/jobs/{job_id}`
+
+- **Execution:** Mode-dependent via `mode_field: "mode"` — `continuous` executes `async` (`202 Accepted` queued + `GET /api/v1/jobs/{job_id}` polling per §5); `discrete` executes `sync` (`200 OK`).
+- **Fixtures:**
+  - `contracts/fixtures/convolution_continuous_contract_fixture.json`
+  - `contracts/fixtures/convolution_discrete_contract_fixture.json`
+- **Request fields & limits:**
+  - `mode`: `"continuous" | "discrete"`.
+  - Continuous mode: `x_signal`, `h_signal` (`kind: "preset" | "expression"`; presets: `"rect" | "step" | "exp_decay" | "ramp" | "triangle" | "sine_pulse"`, parameters `amplitude`, `shift`, `width`, `decay`, `frequency`; expressions in variable `t`), `t_start`, `t_end` (span `<= 1000.0`), `num_points` (`50..5000`).
+  - Discrete mode: `x_sequence`, `h_sequence` (`kind: "sequence" | "expression"`; finite `values` array length `<= 1000` with `start_index` in `[-10000, 10000]`, or finite-horizon `expression` in variable `n` / alias `k` over `n_start..n_end` with span `<= 1000`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `num_points` in `[50, 5000]`, continuous time span `<= 1000.0`, discrete sequence length / sample span `<= 1000`, `start_index` / `n_start` / `n_end` in `[-10000, 10000]`, expression length `<= 500`, AST depth `<= 20`, tokens `<= 300` (scientific notation rejected with `422 VALIDATION_ERROR`). All validation and limit checks run before async job queueing.
+- **Response `results`:**
+  - `mode`, `x_expression`, `h_expression`, `x_latex`, `h_latex`, `y_start`, `y_end`, `y_length`, `y_start_index` (`int | null`), `dt` (`number | null`), `peak_value`, `peak_magnitude`, `peak_at`, `energy`, `area_or_sum`.
+- **Response `plots[0]`:** `id: "convolution"`, `type: "convolution"`, `data: { mode, x, x_values, h, h_values, y, y_values, x_label, h_label, y_label }`.
+- **Response `tables`:** `[]` in continuous mode; `[convolution-samples]` (first 100 rows of `{ n, y }`) in discrete mode.
+- **Warning codes:** `CONTINUOUS_NUMERICAL_APPROXIMATION`, `BOUNDARY_TRUNCATION_WARNING`, `IMPULSE_NUMERICAL_APPROXIMATION`, `TRUNCATED_TABLE_SAMPLES`.

@@ -351,6 +351,34 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 115/115 tests passing (`test_expressions.py`, `test_time_domain_logic.py`, `test_time_domain_reference.py`, `test_time_domain_api.py`, `test_time_domain_contract.py`).
   - Frontend: 25/25 tests passing (`timeDomain.test.ts`), production build verified (`npm run build` succeeds).
 
+---
+
+## 13. Phase 8: Shared Async Job Infrastructure & Signals Calculator 1 — Convolution Response (`signals.convolution`)
+
+### What Was Built
+- **Backend Shared Async Execution & Job Management:**
+  - `backend/app/config.py` & `backend/app/core/execution/pools.py`: Added an isolated terminable `pebble.ProcessPool` (`spawn` context) for async execution alongside the sync pool, sharing `_execute_on_pool(...)` timeout/kill handling (`ASYNC_TIMEOUT_SECONDS = 120`, `SYNC_TIMEOUT_SECONDS = 30`).
+  - `backend/app/jobs/models.py` & `backend/app/jobs/manager.py`: Implemented `JobManager` with atomic FIFO pending queue admission capped at `JOB_QUEUE_MAX_PENDING = 10` (`429 QUEUE_FULL` + `Retry-After: 10`), strict `queued` -> `running` -> `completed` | `failed` lifecycle transitions, 30-minute (`1800s`) fixed retention for both `completed` and `failed` jobs without extending expiry on access, and automatic reaper cleanup.
+  - `backend/app/api/v1/jobs.py`, `backend/app/api/v1/router.py`, `backend/app/main.py`: Mounted `GET /api/v1/jobs/{job_id}` (`200` status or `410 JOB_UNAVAILABLE`) and wired `JobManager` startup/shutdown cleanly into FastAPI `lifespan`.
+  - `backend/app/core/expressions.py`: Extended `parse_time_expression` with `primary_var` and `alias_vars`, and added `parse_discrete_expression` supporting variable `n` (with `k` alias) for finite-horizon discrete expressions.
+  - `backend/app/core/errors.py`: Updated `clean_path` to strip top-level union discriminator tags (`continuous`, `discrete`) on validated paths.
+- **Backend Convolution Module (`backend/app/calculators/signals/convolution/`):**
+  - `metadata.py`: Registered `id: "signals.convolution"`, `endpoint: "/signals/convolution"`, `mode_field: "mode"`, modes `continuous` (`async`) and `discrete` (`sync`).
+  - `schemas.py`: Discriminated `ConvolutionRequest` (`ContinuousConvolutionRequest`, `DiscreteConvolutionRequest`) validating presets, expressions, bounds, and limits (`422 LIMIT_EXCEEDED` / `VALIDATION_ERROR`) synchronously before async job submission.
+  - `logic.py`: Continuous Riemann convolution (`dt * np.convolve`, aligned via `np.interp`) with `CONTINUOUS_NUMERICAL_APPROXIMATION`, `BOUNDARY_TRUNCATION_WARNING`, and `IMPULSE_NUMERICAL_APPROXIMATION` warnings; exact discrete convolution (`np.convolve`) with `y_start_index = x_start + h_start`, summary metrics (`peak_value`, `peak_at`, `area_or_sum`, `energy`), `type: "convolution"` 3-signal plot payload, and 100-row sample table (`TRUNCATED_TABLE_SAMPLES` when exceeded).
+  - `router.py`: Mounted `POST /api/v1/signals/convolution` returning `202 Accepted` (`AcceptedJobResponse`) for continuous mode and `200 OK` (`ConvolutionResponse`) for discrete mode.
+- **Frontend Shared Async Polling & Convolution UI:**
+  - `frontend/src/api/jobs.ts`, `frontend/src/api/convolution.ts`, `frontend/src/api/types.ts`: Added shared async job & convolution API types and clients.
+  - `frontend/src/hooks/useAsyncJob.ts`: Reusable 2-second polling hook with unmount cleanup, transient network/5xx retry notices, `localStorage` draft & `job_id` persistence without auto-resuming on page reload, manual `checkPreviousJob()` lookup, and `429 QUEUE_FULL` (`Retry-After`) / `410 JOB_UNAVAILABLE` error mapping.
+  - `frontend/src/features/signals/convolution/`: Built `useConvolutionCalculation.ts`, `ConvolutionPlot.tsx` (3 vertically stacked, x-axis-synchronized Plotly subplots supporting smooth continuous curves and discrete lollipop stems), `ConvolutionResultsTable.tsx`, and `ConvolutionPage.tsx` mounted at `/signals/convolution` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.7) with `signals.convolution` & `GET /api/v1/jobs/{job_id}` specification.
+  - Generated and validated `contracts/fixtures/convolution_continuous_contract_fixture.json` and `contracts/fixtures/convolution_discrete_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 136/136 tests passing (includes Contract §9 async job tests in `test_async_jobs.py`, unit, reference, API, and contract fixture tests in `test_convolution_logic.py`, `test_convolution_reference.py`, `test_convolution_api.py`, `test_convolution_contract.py`).
+  - Frontend: 29/29 tests passing (`convolution.test.ts` across 10 test files) and `npm --prefix frontend run build` succeeds.
+
+
 
 
 

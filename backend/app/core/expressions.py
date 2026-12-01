@@ -118,13 +118,18 @@ def parse_time_expression(
     max_length: int = DEFAULT_MAX_LENGTH,
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_tokens: int = DEFAULT_MAX_TOKENS,
+    primary_var: str = "t",
+    alias_vars: Tuple[str, ...] = (),
 ) -> ParsedTimeExpression:
     """
-    Safely parses and compiles a time-domain input expression using a strict
+    Safely parses and compiles a time/index-domain input expression using a strict
     tokenizer allowlist and SymPy parse_expr (Contract §6.1).
     """
-    t_sym = sp.Symbol("t", real=True)
-    k_sym = sp.Symbol("k", real=True)
+    primary_sym = sp.Symbol(primary_var, real=True)
+    effective_aliases: List[str] = list(alias_vars)
+    if allow_k and "k" not in effective_aliases and primary_var != "k":
+        effective_aliases.append("k")
+    alias_syms = [sp.Symbol(name, real=True) for name in effective_aliases]
 
     # Custom symbolic placeholder functions for EE signals
     u_fn = sp.Function("u")
@@ -134,7 +139,7 @@ def parse_time_expression(
     delta_fn = sp.Function("delta")
 
     local_dict: Dict[str, object] = {
-        "t": t_sym,
+        primary_var: primary_sym,
         "pi": sp.pi,
         "e": sp.E,
         "E": sp.E,
@@ -169,8 +174,8 @@ def parse_time_expression(
         "impulse": impulse_fn,
         "delta": delta_fn,
     }
-    if allow_k:
-        local_dict["k"] = k_sym
+    for alias_name, alias_sym in zip(effective_aliases, alias_syms):
+        local_dict[alias_name] = alias_sym
 
     _validate_and_tokenize(
         expr_str=expr_str,
@@ -201,7 +206,7 @@ def parse_time_expression(
         raise ExpressionValidationError("Expression must evaluate to a valid mathematical formula.")
 
     # Verify only allowed free symbols exist
-    allowed_syms = {t_sym, k_sym} if allow_k else {t_sym}
+    allowed_syms = {primary_sym, *alias_syms}
     extra_syms = parsed.free_symbols - allowed_syms
     if extra_syms:
         names = ", ".join(sorted(str(s) for s in extra_syms))
@@ -262,15 +267,16 @@ def parse_time_expression(
                 "numpy",
             ]
 
-            args = [t_sym, k_sym] if allow_k else [t_sym]
+            args = [primary_sym, *alias_syms]
             func = sp.lambdify(args, parsed, modules=num_modules)
             with np.errstate(divide="ignore", invalid="ignore"):
-                raw = func(t_vec, k_vec) if allow_k else func(t_vec)
+                eval_args = [t_vec] + [k_vec for _ in alias_syms]
+                raw = func(*eval_args)
 
             arr = np.broadcast_to(np.asarray(raw, dtype=float), t_vec.shape).copy()
             if np.iscomplexobj(arr) or not np.all(np.isfinite(arr)):
                 raise ExpressionValidationError(
-                    "Expression evaluated to non-real, NaN, or infinite values over the time range."
+                    "Expression evaluated to non-real, NaN, or infinite values over the domain."
                 )
             return arr
 
@@ -282,4 +288,23 @@ def parse_time_expression(
         latex=latex_repr,
         used_impulse=used_impulse,
         evaluator=_build_evaluator(),
+    )
+
+
+def parse_discrete_expression(
+    expr_str: str,
+    allow_k: bool = True,
+    max_length: int = DEFAULT_MAX_LENGTH,
+    max_depth: int = DEFAULT_MAX_DEPTH,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
+) -> ParsedTimeExpression:
+    """Parses a discrete-time expression in primary variable 'n' (with optional 'k' alias)."""
+    return parse_time_expression(
+        expr_str=expr_str,
+        allow_k=allow_k,
+        max_length=max_length,
+        max_depth=max_depth,
+        max_tokens=max_tokens,
+        primary_var="n",
+        alias_vars=("k",) if allow_k else (),
     )
