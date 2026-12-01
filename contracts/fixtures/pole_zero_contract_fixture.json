@@ -1,0 +1,155 @@
+{
+  "calculator": "control.pole-zero",
+  "request": {
+    "system": {
+      "type": "tf",
+      "numerator": [
+        1.0,
+        2.0
+      ],
+      "denominator": [
+        1.0,
+        4.0,
+        13.0
+      ]
+    }
+  },
+  "response": {
+    "status": "success",
+    "calculator": "control.pole-zero",
+    "results": {
+      "domain": "continuous",
+      "dt": null,
+      "stability_status": "stable",
+      "is_stable": true,
+      "poles": [
+        {
+          "re": -2.0,
+          "im": 3.0
+        },
+        {
+          "re": -2.0,
+          "im": -3.0
+        }
+      ],
+      "zeros": [
+        {
+          "re": -2.0,
+          "im": 0.0
+        }
+      ],
+      "num_poles": 2,
+      "num_zeros": 1,
+      "unstable_pole_count": 0,
+      "boundary_pole_count": 0
+    },
+    "plots": [
+      {
+        "id": "pole-zero",
+        "type": "pole_zero",
+        "title": "Pole-Zero Map",
+        "data": {
+          "domain": "continuous",
+          "dt": null,
+          "poles": [
+            {
+              "re": -2.0,
+              "im": 3.0
+            },
+            {
+              "re": -2.0,
+              "im": -3.0
+            }
+          ],
+          "zeros": [
+            {
+              "re": -2.0,
+              "im": 0.0
+            }
+          ]
+        }
+      }
+    ],
+    "tables": [
+      {
+        "id": "pole-zero-summary",
+        "title": "Poles & Zeros Summary",
+        "columns": [
+          {
+            "key": "kind",
+            "label": "Type",
+            "unit": null
+          },
+          {
+            "key": "re",
+            "label": "Real",
+            "unit": null
+          },
+          {
+            "key": "im",
+            "label": "Imaginary",
+            "unit": null
+          },
+          {
+            "key": "magnitude",
+            "label": "Magnitude",
+            "unit": null
+          },
+          {
+            "key": "angle_deg",
+            "label": "Angle",
+            "unit": "deg"
+          },
+          {
+            "key": "multiplicity",
+            "label": "Multiplicity",
+            "unit": null
+          },
+          {
+            "key": "damping_ratio",
+            "label": "Damping Ratio (\u03b6)",
+            "unit": null
+          },
+          {
+            "key": "natural_freq",
+            "label": "Natural Freq (\u03c9n)",
+            "unit": "rad/s"
+          }
+        ],
+        "rows": [
+          {
+            "kind": "pole",
+            "re": -2.0,
+            "im": 3.0,
+            "magnitude": 3.605551275463989,
+            "angle_deg": 123.69006752597979,
+            "multiplicity": 1,
+            "damping_ratio": 0.5547001962252291,
+            "natural_freq": 3.605551275463989
+          },
+          {
+            "kind": "pole",
+            "re": -2.0,
+            "im": -3.0,
+            "magnitude": 3.605551275463989,
+            "angle_deg": -123.69006752597979,
+            "multiplicity": 1,
+            "damping_ratio": 0.5547001962252291,
+            "natural_freq": 3.605551275463989
+          },
+          {
+            "kind": "zero",
+            "re": -2.0,
+            "im": 0.0,
+            "magnitude": 2.0,
+            "angle_deg": 180.0,
+            "multiplicity": 1,
+            "damping_ratio": null,
+            "natural_freq": null
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

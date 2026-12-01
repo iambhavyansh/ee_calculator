@@ -122,6 +122,15 @@ export const NyquistPlot: React.FC<NyquistPlotProps> = ({ plotData }) => {
         color: textColor,
         size: 11,
       },
+      hoverlabel: {
+        bgcolor: isDark ? "#18181b" : "#ffffff",
+        bordercolor: isDark ? "#3f3f46" : "#e4e4e7",
+        font: {
+          color: isDark ? "#f4f4f5" : "#18181b",
+          family: "sans-serif",
+          size: 11,
+        },
+      },
       legend: {
         orientation: "h",
         yanchor: "bottom",

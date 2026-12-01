@@ -15,6 +15,12 @@ def worker_initializer() -> None:
         import control
         # Pre-import calculator modules in worker process so registry is populated
         import backend.app.calculators.control.nyquist
+        import backend.app.calculators.control.bode
+        import backend.app.calculators.control.pole_zero
+        import backend.app.calculators.control.routh_hurwitz
+        import backend.app.calculators.control.root_locus
+        import backend.app.calculators.control.state_space_to_transfer_function
+        import backend.app.calculators.control.time_domain
     except Exception as e:
         logger.warning("Worker pre-warm warning: %s", e)
 
@@ -31,6 +37,12 @@ def execute_calculator(calculator_id: str, payload: Dict[str, Any]) -> Dict[str,
     if not registry.get(calculator_id):
         # Fallback dynamic import if not yet registered in this process
         import backend.app.calculators.control.nyquist
+        import backend.app.calculators.control.bode
+        import backend.app.calculators.control.pole_zero
+        import backend.app.calculators.control.routh_hurwitz
+        import backend.app.calculators.control.root_locus
+        import backend.app.calculators.control.state_space_to_transfer_function
+        import backend.app.calculators.control.time_domain
 
     calculator_entry = registry.get(calculator_id)
     if not calculator_entry:

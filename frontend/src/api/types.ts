@@ -109,6 +109,229 @@ export interface ResponseEnvelope<T> {
 
 export type NyquistResponse = ResponseEnvelope<NyquistResults>;
 
+export interface BodeRequest {
+  system: SystemInput;
+  omega_start?: number | null;
+  omega_end?: number | null;
+  num_points?: number;
+}
+
+export interface BodePlotData {
+  frequency: (number | null)[];
+  magnitude_db: (number | null)[];
+  phase_deg: (number | null)[];
+}
+
+export interface BodeResults {
+  gain_margin_db: number | null;
+  gain_margin_freq: number | null;
+  phase_margin_deg: number | null;
+  phase_margin_freq: number | null;
+  bandwidth_freq: number | null;
+  is_stable: boolean;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+}
+
+export type BodeResponse = ResponseEnvelope<BodeResults>;
+
+export interface PoleZeroRequest {
+  system: SystemInput;
+}
+
+export interface PoleZeroPlotData {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+}
+
+export interface PoleZeroResults {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  stability_status: "stable" | "marginally_stable" | "unstable";
+  is_stable: boolean;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+  num_poles: number;
+  num_zeros: number;
+  unstable_pole_count: number;
+  boundary_pole_count: number;
+}
+
+export type PoleZeroResponse = ResponseEnvelope<PoleZeroResults>;
+
+export interface RouthHurwitzRequest {
+  system: SystemInput;
+  characteristic_target?: "denominator" | "closed_loop";
+}
+
+export interface CharacteristicPolynomialInfo {
+  coefficients: number[];
+  text: string;
+  latex: string;
+}
+
+export interface AuxiliaryPolynomialInfo {
+  row_label: string;
+  coefficients: number[];
+  text: string;
+  latex: string;
+}
+
+export interface RouthHurwitzResults {
+  characteristic_target: "denominator" | "closed_loop";
+  characteristic_polynomial: CharacteristicPolynomialInfo;
+  stability_status: "stable" | "marginally_stable" | "unstable";
+  is_stable: boolean;
+  sign_changes: number;
+  rhp_root_count: number;
+  lhp_root_count: number;
+  jw_root_count: number;
+  special_cases: ("zero_in_first_column" | "row_of_zeros")[];
+  first_column: (number | null)[];
+  auxiliary_polynomials: AuxiliaryPolynomialInfo[];
+}
+
+export type RouthHurwitzResponse = ResponseEnvelope<RouthHurwitzResults>;
+
+export interface RootLocusRequest {
+  system: SystemInput;
+  gain_start?: number | null;
+  gain_end?: number | null;
+  num_points?: number | null;
+}
+
+export interface AsymptoteInfo {
+  count: number;
+  centroid: number | null;
+  angles_deg: number[];
+}
+
+export interface GainPointItem {
+  point: ComplexNumber;
+  gain: number;
+}
+
+export interface GainRangeInfo {
+  min: number | null;
+  max: number | null;
+  num_points: number;
+}
+
+export interface RootLocusBranch {
+  branch_index: number;
+  real: (number | null)[];
+  imag: (number | null)[];
+}
+
+export interface RootLocusPlotData {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  gains: (number | null)[];
+  branches: RootLocusBranch[];
+  open_loop_poles: ComplexNumber[];
+  open_loop_zeros: ComplexNumber[];
+  asymptotes: AsymptoteInfo;
+  breakaway_points: GainPointItem[];
+  stability_boundary_crossings: GainPointItem[];
+}
+
+export interface RootLocusResults {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  open_loop_poles: ComplexNumber[];
+  open_loop_zeros: ComplexNumber[];
+  num_branches: number;
+  asymptotes: AsymptoteInfo;
+  breakaway_points: GainPointItem[];
+  imaginary_axis_crossings: GainPointItem[];
+  stability_boundary_crossings: GainPointItem[];
+  gain_range: GainRangeInfo;
+}
+
+export type RootLocusResponse = ResponseEnvelope<RootLocusResults>;
+
+export interface SymbolicExpression {
+  text: string;
+  latex: string;
+}
+
+export interface StateSpaceToTfRequest {
+  system: StateSpaceInput;
+}
+
+export interface StateSpaceToTfResults {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  state_order: number;
+  tf_order: number;
+  numerator: number[];
+  denominator: number[];
+  expression: SymbolicExpression;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+  hidden_modes: ComplexNumber[];
+  dc_gain: number | null;
+}
+
+export type StateSpaceToTfResponse = ResponseEnvelope<StateSpaceToTfResults>;
+
+export type TimeDomainInputSignal =
+  | { type: "step"; amplitude: number }
+  | { type: "impulse"; amplitude: number }
+  | { type: "ramp"; slope: number }
+  | { type: "sine"; amplitude: number; frequency_rad: number; phase_deg: number }
+  | { type: "square"; amplitude: number; frequency_rad: number; duty_cycle: number }
+  | { type: "expression"; expression: string };
+
+export interface TimeDomainRequest {
+  system: SystemInput;
+  loop_mode?: "open_loop" | "unity_closed_loop";
+  input_signal: TimeDomainInputSignal;
+  initial_state?: number[] | null;
+  t_start?: number | null;
+  t_end?: number | null;
+  num_points?: number | null;
+}
+
+export interface TimeRangeInfo {
+  start: number;
+  end: number;
+  num_points: number;
+}
+
+export interface TimeDomainMetrics {
+  rise_time: number | null;
+  settling_time: number | null;
+  peak_time: number | null;
+  peak_value: number | null;
+  overshoot_pct: number | null;
+  steady_state_value: number | null;
+  steady_state_error: number | null;
+}
+
+export interface TimeDomainPlotData {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  time: number[];
+  response: (number | null)[];
+  input: (number | null)[];
+}
+
+export interface TimeDomainResults {
+  domain: "continuous" | "discrete";
+  dt: number | null;
+  loop_mode: "open_loop" | "unity_closed_loop";
+  input_type: "step" | "impulse" | "ramp" | "sine" | "square" | "expression";
+  is_stable: boolean;
+  time_range: TimeRangeInfo;
+  metrics: TimeDomainMetrics;
+  expression_parsed: SymbolicExpression | null;
+}
+
+export type TimeDomainResponse = ResponseEnvelope<TimeDomainResults>;
+
 export interface FieldError {
   path: (string | number)[];
   code: string;

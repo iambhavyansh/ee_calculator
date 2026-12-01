@@ -856,3 +856,91 @@ note and finalize it before release.
 
 **Approval status:** Revised draft. Shared conventions are locked; per-calculator
 schemas are finalized with each calculator's implementation.
+
+---
+
+## 13. Implemented Calculator Schemas
+
+### 13.1 `control.bode` — Bode Plot (`POST /api/v1/control/bode`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/bode_contract_fixture.json`
+- **Request fields:**
+  - `system`: Shared `SystemInput` (`type: "tf"` with `numerator`, `denominator`, optional `dt`; or `type: "ss"` with `A`, `B`, `C`, `D`, optional `dt`).
+  - `omega_start`: optional `number >= 0` (rad/s; canonical unit).
+  - `omega_end`: optional `number > 0` (rad/s; must be `> omega_start` if both supplied).
+  - `num_points`: integer in `[10, 10000]`, default `1000` (exceeding limits returns `422 LIMIT_EXCEEDED`).
+- **Response `results`:**
+  - `gain_margin_db`, `gain_margin_freq`, `phase_margin_deg`, `phase_margin_freq`, `bandwidth_freq` (`number | null`), `is_stable` (`boolean`), `poles` (`ComplexNumber[]`), `zeros` (`ComplexNumber[]`).
+- **Response `plots[0]`:** `id: "bode"`, `type: "bode"`, `data: { frequency, magnitude_db, phase_deg }`.
+- **Warning codes:** `INFINITE_GAIN_MARGIN`, `INFINITE_PHASE_MARGIN`, `IMAGINARY_AXIS_POLE`, `OPEN_LOOP_UNSTABLE`, `HIDDEN_MODES_CANCELLED`.
+
+### 13.2 `control.pole-zero` — Pole-Zero Plot (`POST /api/v1/control/pole-zero`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/pole_zero_contract_fixture.json`
+- **Request fields & limits:**
+  - `system`: Shared `SystemInput` (`tf` or `ss`, continuous or discrete via `dt`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `system.numerator` / `system.denominator` max `50` coefficients; `system.A` max order `n <= 20`.
+- **Response `results`:**
+  - `domain` (`"continuous" | "discrete"`), `dt` (`number | null`), `stability_status` (`"stable" | "marginally_stable" | "unstable"`), `is_stable` (`boolean`), `poles` (`ComplexNumber[]`), `zeros` (`ComplexNumber[]`), `num_poles`, `num_zeros`, `unstable_pole_count`, `boundary_pole_count`.
+- **Response `plots[0]`:** `id: "pole-zero"`, `type: "pole_zero"`, `data: { domain, dt, poles, zeros }`.
+- **Response `tables[0]`:** `id: "pole-zero-summary"`, columns `kind`, `re`, `im`, `magnitude`, `angle_deg`, `multiplicity`, `damping_ratio`, `natural_freq`.
+- **Warning codes:** `HIDDEN_MODES_CANCELLED`, `OPEN_LOOP_UNSTABLE`, `REPEATED_BOUNDARY_POLE`, `IMAGINARY_AXIS_POLE`, `IMPROPER_TRANSFER_FUNCTION`, `POLE_ZERO_CANCELLATION`, `NO_POLES_OR_ZEROS`.
+
+### 13.3 `control.routh-hurwitz` — Routh-Hurwitz Stability (`POST /api/v1/control/routh-hurwitz`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/routh_hurwitz_contract_fixture.json`
+- **Request fields & limits:**
+  - `system`: Shared `SystemInput` (`tf` or `ss`). **Continuous-time only**: `system.dt > 0` returns `422 VALIDATION_ERROR` with field path `["system", "dt"]`.
+  - `characteristic_target`: `"denominator" | "closed_loop"` (default `"denominator"`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `system.numerator` / `system.denominator` max `30` coefficients; `system.A` max order `n <= 15`.
+- **Response `results`:**
+  - `characteristic_target`, `characteristic_polynomial` (`coefficients`, `text`, `latex`), `stability_status` (`"stable" | "marginally_stable" | "unstable"`), `is_stable`, `sign_changes`, `rhp_root_count`, `lhp_root_count`, `jw_root_count`, `special_cases` (`("zero_in_first_column" | "row_of_zeros")[]`), `first_column`, `auxiliary_polynomials`.
+- **Response `plots`:** `[]`.
+- **Response `tables[0]`:** `id: "routh-array"`, dynamic columns `row_label`, `c0..c{k}`, `special_case`.
+- **Warning codes:** `HIDDEN_MODES_CANCELLED`, `ROUTH_ZERO_IN_FIRST_COLUMN`, `ROUTH_ROW_OF_ZEROS`, `REPEATED_BOUNDARY_POLE`, `IMAGINARY_AXIS_POLE`, `RHP_ROOTS_DETECTED`, `CONSTANT_POLYNOMIAL`.
+
+### 13.4 `control.root-locus` — Root Locus (`POST /api/v1/control/root-locus`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/root_locus_contract_fixture.json`
+- **Request fields & limits:**
+  - `system`: Shared `SystemInput` (`tf` or `ss`, continuous or discrete via `dt`).
+  - `gain_start`: optional `number >= 0`.
+  - `gain_end`: optional `number > 0` (must be `> gain_start` if both supplied).
+  - `num_points`: optional integer in `[10, 5000]`.
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `system.numerator` / `system.denominator` max `25` coefficients; `system.A` max order `n <= 15`; `num_points` in `[10, 5000]`.
+- **Response `results`:**
+  - `domain`, `dt`, `open_loop_poles`, `open_loop_zeros`, `num_branches`, `asymptotes` (`count`, `centroid`, `angles_deg`), `breakaway_points` (`{ point, gain }[]`), `imaginary_axis_crossings` (`{ point, gain }[]`), `stability_boundary_crossings` (`{ point, gain }[]`), `gain_range` (`min`, `max`, `num_points`).
+- **Response `plots[0]`:** `id: "root-locus"`, `type: "root_locus"`, `data: { domain, dt, gains, branches, open_loop_poles, open_loop_zeros, asymptotes, breakaway_points, stability_boundary_crossings }`.
+- **Warning codes:** `HIDDEN_MODES_CANCELLED`, `IMPROPER_TRANSFER_FUNCTION`, `NO_OPEN_LOOP_POLES`, `ZERO_NUMERATOR`.
+
+### 13.5 `control.state-space-to-transfer-function` — State Space to Transfer Function (`POST /api/v1/control/state-space-to-transfer-function`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/ss_to_tf_contract_fixture.json`
+- **Request fields & limits:**
+  - `system`: Shared `SystemInput` with `type: "ss"` required (`type: "tf"` returns `422 VALIDATION_ERROR` at `["system", "type"]`). Continuous or discrete via `dt`.
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `system.A` max order `n <= 15`.
+- **Response `results`:**
+  - `domain`, `dt`, `state_order`, `tf_order`, `numerator`, `denominator`, `expression` (`{ text, latex }`), `poles`, `zeros`, `hidden_modes`, `dc_gain` (`number | null`).
+- **Response `plots` & `tables`:** `[]`.
+- **Warning codes:** `HIDDEN_MODES_CANCELLED`, `ZERO_TRANSFER_FUNCTION`, `INFINITE_DC_GAIN`.
+
+### 13.6 `control.time-domain` — Time-Domain Response (`POST /api/v1/control/time-domain`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/time_domain_contract_fixture.json`
+- **Request fields & limits:**
+  - `system`: Shared `SystemInput` (`tf` or `ss`, continuous or discrete via `dt`).
+  - `loop_mode`: `"open_loop" | "unity_closed_loop"` (default `"open_loop"`).
+  - `input_signal`: Discriminated union (`step`, `impulse`, `ramp`, `sine`, `square`, `expression`).
+  - `initial_state`: optional `number[]` matching state-space order `n`; rejected with `422 VALIDATION_ERROR` at `["initial_state"]` for transfer-function inputs.
+  - `t_start`, `t_end`, `num_points` (optional).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `system.numerator` / `system.denominator` max `25` coefficients; `system.A` max order `n <= 15`; `num_points` and discrete sample count `<= 5000`; `input_signal.expression` max `500` chars, depth `<= 20`, tokens `<= 300` (scientific notation rejected with `422 VALIDATION_ERROR`).
+- **Response `results`:**
+  - `domain`, `dt`, `loop_mode`, `input_type`, `is_stable`, `time_range` (`start`, `end`, `num_points`), `metrics` (`rise_time`, `settling_time`, `peak_time`, `peak_value`, `overshoot_pct`, `steady_state_value`, `steady_state_error`), `expression_parsed` (`{ text, latex } | null`).
+- **Response `plots[0]`:** `id: "time-response"`, `type: "time_response"`, `data: { domain, dt, time, response, input }`.
+- **Warning codes:** `SYSTEM_UNSTABLE`, `MARGINALLY_STABLE_SYSTEM`, `IMPROPER_TRANSFER_FUNCTION`, `NOT_SETTLED_WITHIN_HORIZON`, `IMPULSE_NUMERICAL_APPROXIMATION`.

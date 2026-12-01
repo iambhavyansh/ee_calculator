@@ -211,3 +211,149 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
 - [x] Verified frontend Vitest suite (7/7 tests passing).
 - [x] Verified end-to-end against live running backend.
 
+---
+
+## 7. Phase 2: Calculator 1 — Bode Plot (`control.bode`)
+
+### What Was Built
+- **Backend Module:** `backend/app/calculators/control/bode/`
+  - `metadata.py`: Registered `id: "control.bode"`, endpoint `"/control/bode"`, `execution: "sync"`.
+  - `schemas.py`: `BodeRequest` (taking `SystemInput`, `omega_start`, `omega_end`, `num_points`), `BodePlotData` (`frequency`, `magnitude_db`, `phase_deg`), and `BodeResults` (`gain_margin_db`, `gain_margin_freq`, `phase_margin_deg`, `phase_margin_freq`, `bandwidth_freq`, `is_stable`, `poles`, `zeros`).
+  - `logic.py`: Evaluates frequency response via `control.frequency_response`, computes exact margins via `control.margin`, calculates $-3\text{ dB}$ closed-loop bandwidth via numerical interpolation, sanitizes non-finite values to `null`, and generates standard warnings (`INFINITE_GAIN_MARGIN`, `INFINITE_PHASE_MARGIN`, `IMAGINARY_AXIS_POLE`, `OPEN_LOOP_UNSTABLE`, `HIDDEN_MODES_CANCELLED`).
+  - `router.py`: Async endpoint mounted at `POST /api/v1/control/bode` running out-of-process in `pebble.ProcessPool`.
+- **Shared Core Enhancements:**
+  - `backend/app/core/control_engine.py`: Added `detect_ss_hidden_modes()` to detect cancelled unobservable or uncontrollable modes when state-space inputs are converted to transfer functions.
+  - Promoted `SystemInputForm` and `MatrixGridInput` to `frontend/src/features/control/components/` while maintaining backward-compatible re-exports in `nyquist/components/`.
+  - Created `ComplexNumberView` and `ComplexListWithConverter` in `frontend/src/features/control/components/` supporting Rectangular vs. Polar ($r \angle \theta$) and Degrees vs. Radians converters.
+- **Frontend Module:** `frontend/src/features/control/bode/`
+  - `BodePlot.tsx`: Plotly component with 2 vertically stacked synchronized subplots (Magnitude $\text{dB}$ vs. $\log_{10} \omega$ and Phase $\text{deg}$ vs. $\log_{10} \omega$), zero/$-180^\circ$ reference lines, and crossover markers ($\omega_{gc}$ and $\omega_{pc}$).
+  - `BodeResultsTable.tsx`: Stability verdict banner, 3-card metrics grid (Gain Margin, Phase Margin, $-3\text{ dB}$ Bandwidth), and converter-enabled Open-Loop Poles and Zeros.
+  - `useBodeCalculation.ts`: State management hook with client-side $\text{Hz} \to \text{rad/s}$ conversion.
+  - `BodePage.tsx`: Complete 2-column page matching Nyquist layout and styling tokens.
+  - Router: Mounted `/control/bode` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Generated and validated `contracts/fixtures/bode_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 32/32 tests passing (`test_bode_logic.py`, `test_bode_reference.py`, `test_bode_api.py`, `test_bode_contract.py`).
+  - Frontend: 11/11 tests passing (`bodeRequestBuilder.test.ts`), production build verified (`npm run build` succeeds).
+  - UI Polish: Resolved dark mode hoverlabel contrast (dark background `#18181b` with crisp light text `#f4f4f5`), vertical dashed guide lines across both magnitude & phase for $\omega_{gc}$ and $\omega_{pc}$, and parameterized `calculateLabel` in `AdvancedOptions` displaying "Calculate Bode" and "Calculate Nyquist" respectively.
+
+---
+
+## 8. Phase 3: Calculator 2 — Pole-Zero Plot (`control.pole-zero`)
+
+### What Was Built
+- **Backend Module:** `backend/app/calculators/control/pole_zero/`
+  - `metadata.py`: Registered `id: "control.pole-zero"`, endpoint `"/control/pole-zero"`, `execution: "sync"`.
+  - `schemas.py`: `PoleZeroRequest` (taking `SystemInput` with per-calculator limits: max 50 polynomial coefficients and max state-space order $n \le 20$ mapping to `422 LIMIT_EXCEEDED`), `PoleZeroPlotData` (`domain`, `dt`, `poles`, `zeros`), and `PoleZeroResults` (`domain`, `dt`, `stability_status`, `is_stable`, `poles`, `zeros`, `num_poles`, `num_zeros`, `unstable_pole_count`, `boundary_pole_count`).
+  - `logic.py`: Extracts poles/zeros (applying `control.minreal` for state-space inputs so cancelled hidden modes are removed and reported via `HIDDEN_MODES_CANCELLED`, while preserving explicit TF cancellations), classifies stability (`stable` / `marginally_stable` / `unstable`, treating repeated boundary poles as `unstable`), computes grouped multiplicities, damping ratios $\zeta$, and natural frequencies $\omega_n$ into `tables[0]`, and emits warnings (`HIDDEN_MODES_CANCELLED`, `OPEN_LOOP_UNSTABLE`, `REPEATED_BOUNDARY_POLE`, `IMAGINARY_AXIS_POLE`, `IMPROPER_TRANSFER_FUNCTION`, `POLE_ZERO_CANCELLATION`, `NO_POLES_OR_ZEROS`).
+  - `router.py`: Mounted at `POST /api/v1/control/pole-zero` running out-of-process in `pebble.ProcessPool`.
+  - Registered in `backend/app/api/v1/router.py` and `backend/app/core/execution/worker.py`.
+- **Shared Frontend UI Updates:**
+  - `frontend/src/components/ui/badge.tsx`: Added `"warning"` variant for marginally stable verdicts.
+- **Frontend Module:** `frontend/src/features/control/pole_zero/`
+  - `PoleZeroPlot.tsx`: Interactive Plotly $s$-plane / $z$-plane map with `×` pole markers, `○` zero markers, equal aspect ratio, stability boundary shading ($j\omega$-axis for continuous, unit circle $|z|=1$ for discrete), and dark-mode `hoverlabel` styling.
+  - `PoleZeroResultsTable.tsx`: Stability verdict banner (`Stable` / `Marginally Stable` / `Unstable`), `ComplexListWithConverter` for poles and zeros (Rect/Polar, Deg/Rad), and the summary table with multiplicity, $\zeta$, and $\omega_n$ plus angle unit toggle.
+  - `usePoleZeroCalculation.ts` & `PoleZeroPage.tsx`: Reuses `SystemInputForm` in the 2-column workspace, mounted at `/control/pole-zero` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13) with `control.bode` and `control.pole-zero` schemas and warning codes.
+  - Generated and validated `contracts/fixtures/pole_zero_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 50/50 tests passing (`test_pole_zero_logic.py`, `test_pole_zero_reference.py`, `test_pole_zero_api.py`, `test_pole_zero_contract.py`).
+  - Frontend: 14/14 tests passing (`poleZero.test.ts`), production build verified (`npm run build` succeeds).
+
+---
+
+## 9. Phase 4: Calculator 3 — Routh-Hurwitz Stability (`control.routh-hurwitz`)
+
+### What Was Built
+- **Backend Module:** `backend/app/calculators/control/routh_hurwitz/`
+  - `metadata.py`: Registered `id: "control.routh-hurwitz"`, endpoint `"/control/routh-hurwitz"`, `execution: "sync"`.
+  - `schemas.py`: `RouthHurwitzRequest` (taking `SystemInput` with continuous-only validation rejecting `dt > 0` with `422 VALIDATION_ERROR` at `["system", "dt"]`, optional `characteristic_target: "denominator" | "closed_loop"`, and per-calculator limits: max 30 polynomial coefficients and max state-space order $n \le 15$ returning `422 LIMIT_EXCEEDED`), and `RouthHurwitzResults` (`characteristic_target`, `characteristic_polynomial`, `stability_status`, `is_stable`, `sign_changes`, `rhp_root_count`, `lhp_root_count`, `jw_root_count`, `special_cases`, `first_column`, `auxiliary_polynomials`).
+  - `logic.py`: Exact rational-in-$\varepsilon$ ($\varepsilon \to 0^+$) arithmetic for Special Case 1 (zero in first column), auxiliary polynomial derivative substitution for Special Case 2 (row of zeros, including $s=0$ and repeated $j\omega$-axis root detection), state-space minimal realization with `HIDDEN_MODES_CANCELLED` warning, polynomial text/LaTeX formatting, and structured Routh array table (`tables[0]`).
+  - `router.py`: Mounted at `POST /api/v1/control/routh-hurwitz` running out-of-process in `pebble.ProcessPool`, and registered in `v1/router.py` and `worker.py`.
+- **Shared Frontend UI Updates:**
+  - `frontend/src/features/control/components/SystemInputForm.tsx`: Added optional `allowDiscrete?: boolean` prop (default `true`) so continuous-only calculators cleanly disable the discrete option without affecting Nyquist, Bode, or Pole-Zero.
+- **Frontend Module:** `frontend/src/features/control/routh_hurwitz/`
+  - `RouthHurwitzResults.tsx`: Verdict banner (`Stable` / `Marginally Stable` / `Unstable`), root counts, KaTeX characteristic and auxiliary polynomials, special-case badges, and Routh array table highlighting first-column entries and sign flips.
+  - `useRouthHurwitzCalculation.ts` & `RouthHurwitzPage.tsx`: Reuses `SystemInputForm` with `allowDiscrete={false}` and `characteristic_target` toggle, mounted at `/control/routh-hurwitz` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.3) with `control.routh-hurwitz` schema and warning codes.
+  - Generated and validated `contracts/fixtures/routh_hurwitz_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 68/68 tests passing (`test_routh_hurwitz_logic.py`, `test_routh_hurwitz_reference.py`, `test_routh_hurwitz_api.py`, `test_routh_hurwitz_contract.py`).
+  - Frontend: 17/17 tests passing (`routhHurwitz.test.ts`), production build verified (`npm run build` succeeds).
+
+---
+
+## 10. Phase 5: Calculator 4 — Root Locus (`control.root-locus`)
+
+### What Was Built
+- **Backend Module:** `backend/app/calculators/control/root_locus/`
+  - `metadata.py`: Registered `id: "control.root-locus"`, endpoint `"/control/root-locus"`, `execution: "sync"`.
+  - `schemas.py`: `RootLocusRequest` (`SystemInput`, optional `gain_start`, `gain_end`, `num_points`, with per-calculator limits: max 25 polynomial coefficients, max state-space order $n \le 15$, and `10 <= num_points <= 5000` returning `422 LIMIT_EXCEEDED`), `RootLocusPlotData` (`type: "root_locus"`), and `RootLocusResults` (`domain`, `dt`, `open_loop_poles`, `open_loop_zeros`, `num_branches`, `asymptotes`, `breakaway_points`, `imaginary_axis_crossings`, `stability_boundary_crossings`, `gain_range`).
+  - `logic.py`: Evaluates branches via `control.root_locus_map`, applies `control.minreal` on state-space inputs with `HIDDEN_MODES_CANCELLED` warning, computes asymptotes (centroid & angles), solves $N(s)D'(s) - D(s)N'(s) = 0$ for breakaway/break-in points ($K \ge 0$), solves exact algebraic $j\omega$-axis crossings and discrete unit-circle ($|z|=1$) crossings via Möbius bilinear substitution $z = (1+ju)/(1-ju)$ plus $z=-1$, and handles improper / static-gain systems cleanly with `200 OK` warnings.
+  - `router.py`: Mounted at `POST /api/v1/control/root-locus` running out-of-process in `pebble.ProcessPool`, and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module:** `frontend/src/features/control/root_locus/`
+  - `RootLocusPlot.tsx`: Interactive Plotly $s$-plane / $z$-plane plot displaying colored locus branches with gain $K$ hover tooltips, open-loop poles (`×`), zeros (`○`), dashed asymptote rays, breakaway/break-in diamonds, stability-boundary crossing stars, and unit circle ($|z|=1$) for discrete systems.
+  - `RootLocusResultsTable.tsx`: Asymptote summary with `°`/`rad` toggle, gain range summary, breakaway/crossing cards with Rect/Polar + Deg/Rad converters, and `ComplexListWithConverter` for open-loop poles and zeros.
+  - `useRootLocusCalculation.ts` & `RootLocusPage.tsx`: Reuses `SystemInputForm` with collapsible gain-range options, mounted at `/control/root-locus` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.4) with `control.root-locus` schema and warning codes.
+  - Generated and validated `contracts/fixtures/root_locus_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 83/83 tests passing (`test_root_locus_logic.py`, `test_root_locus_reference.py`, `test_root_locus_api.py`, `test_root_locus_contract.py`).
+  - Frontend: 20/20 tests passing (`rootLocus.test.ts`), production build verified (`npm run build` succeeds).
+
+---
+
+## 11. Phase 6: Calculator 5 — State Space to Transfer Function (`control.state-space-to-transfer-function`)
+
+### What Was Built
+- **Backend Module:** `backend/app/calculators/control/state_space_to_transfer_function/`
+  - `metadata.py`: Registered `id: "control.state-space-to-transfer-function"`, endpoint `"/control/state-space-to-transfer-function"`, `execution: "sync"`.
+  - `schemas.py`: `StateSpaceToTfRequest` (accepts `SystemInput` but requires `type == "ss"`, rejecting `type == "tf"` with `422 VALIDATION_ERROR` at `["system", "type"]`, and enforces `MAX_SS_ORDER = 15` returning `422 LIMIT_EXCEEDED`), `SymbolicExpression` (`text`, `latex`), and `StateSpaceToTfResults` (`domain`, `dt`, `state_order`, `tf_order`, `numerator`, `denominator`, `expression`, `poles`, `zeros`, `hidden_modes`, `dc_gain`).
+  - `logic.py`: Converts state space to minimal monic-denominator transfer function via `control.minreal`, formats readable text and LaTeX `G(s)`/`G(z)` expressions, detects cancelled hidden modes (`HIDDEN_MODES_CANCELLED`), computes DC gain (`INFINITE_DC_GAIN` if pole at $s=0$ or $z=1$), and handles zero-coupling models (`ZERO_TRANSFER_FUNCTION`).
+  - `router.py`: Mounted at `POST /api/v1/control/state-space-to-transfer-function` running out-of-process in `pebble.ProcessPool`, and registered in `v1/router.py` and `worker.py`.
+- **Shared Frontend UI Updates:**
+  - `frontend/src/features/control/components/SystemInputForm.tsx`: Added optional `allowedSystemTypes?: ("tf" | "ss")[]` prop (default `["tf", "ss"]`) and discrete state-space LaTeX preview ($x[k+1] = Ax[k] + Bu[k]$).
+- **Frontend Module:** `frontend/src/features/control/state_space_to_transfer_function/`
+  - `StateSpaceToTfResults.tsx`: KaTeX transfer function banner with plain-text form, order reduction card, DC gain, coefficient lists, and `ComplexListWithConverter` for poles, zeros, and cancelled hidden modes.
+  - `useStateSpaceToTfCalculation.ts` & `StateSpaceToTfPage.tsx`: Reuses `SystemInputForm` locked to `["ss"]`, mounted at `/control/state-space-to-transfer-function` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.5) with `control.state-space-to-transfer-function` schema and warning codes.
+  - Generated and validated `contracts/fixtures/ss_to_tf_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 95/95 tests passing (`test_ss_to_tf_logic.py`, `test_ss_to_tf_reference.py`, `test_ss_to_tf_api.py`, `test_ss_to_tf_contract.py`).
+  - Frontend: 22/22 tests passing (`ssToTf.test.ts`), production build verified (`npm run build` succeeds).
+
+---
+
+## 12. Phase 7: Calculator 6 — Time-Domain Response (`control.time-domain`)
+
+### What Was Built
+- **Shared Expression & Dependencies:**
+  - Installed `sympy==1.14.0` (`mpmath==1.3.0`) into Python 3.12 `.venv` and updated `requirements.txt`.
+  - Created `backend/app/core/expressions.py`: Safe tokenizer + SymPy `parse_expr` compiler enforcing Contract §6.1 limits (max 500 chars, nesting depth 20, 300 tokens -> `422 LIMIT_EXCEEDED`), rejecting scientific notation (`1e-6`, `2.5E3`, `2e3`), supporting `t` (and `k` in discrete), `u(t)`/`step(t)`, `ramp(t)`, `impulse(t)`/`delta(t)`, `sinc`, trig, hyperbolic, `exp`, `ln`/`log`, `sqrt`, `abs`, and `sign`.
+- **Backend Module:** `backend/app/calculators/control/time_domain/`
+  - `metadata.py`: Registered `id: "control.time-domain"`, endpoint `"/control/time-domain"`, `execution: "sync"`.
+  - `schemas.py`: `TimeDomainRequest` (`SystemInput`, `loop_mode`, discriminated `InputSignal` union, `initial_state` restricted to state-space systems, `t_start`, `t_end`, `num_points` with `422 LIMIT_EXCEEDED` and boundary expression validation), `TimeDomainPlotData` (`type: "time_response"`), `TimeDomainMetrics` (`rise_time`, `settling_time`, `peak_time`, `peak_value`, `overshoot_pct`, `steady_state_value`, `steady_state_error`), and `TimeDomainResults`.
+  - `logic.py`: Simulates continuous and discrete TF/SS models (`dt=0` passed to `python-control` for continuous systems so `isdtime() == False`), applies `initial_state` on full state-space representations, computes all 5 standard step metrics plus applicable impulse/ramp/waveform metrics, handles improper/unstable systems with `200 OK` warnings, and emits `IMPULSE_NUMERICAL_APPROXIMATION` when `impulse(t)`/`delta(t)` is used in custom expressions.
+  - `router.py`: Mounted at `POST /api/v1/control/time-domain` running out-of-process in `pebble.ProcessPool`, and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module:** `frontend/src/features/control/time_domain/`
+  - `TimeDomainPlot.tsx`: Interactive Plotly chart plotting `y(t)` (smooth line for continuous, `hv` step+markers for discrete), reference excitation `u(t)`, steady-state dashed line, and peak marker.
+  - `TimeDomainResultsTable.tsx`: Stability/mode badges, parsed SymPy expression KaTeX card, and 5-card performance metrics grid.
+  - `useTimeDomainCalculation.ts` & `TimeDomainPage.tsx`: Reuses `SystemInputForm`, adds `loop_mode` selector, state-space `x(0)` inputs, Signal Builder tabs (`Step`, `Impulse`, `Ramp`, `Sine`, `Square`, `Custom`), and collapsible time horizon options, mounted at `/control/time-domain` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.6) with `control.time-domain` schema and warning codes.
+  - Generated and validated `contracts/fixtures/time_domain_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 115/115 tests passing (`test_expressions.py`, `test_time_domain_logic.py`, `test_time_domain_reference.py`, `test_time_domain_api.py`, `test_time_domain_contract.py`).
+  - Frontend: 25/25 tests passing (`timeDomain.test.ts`), production build verified (`npm run build` succeeds).
+
+
+
+
+
+
+

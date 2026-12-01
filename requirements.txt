@@ -6,6 +6,7 @@ pebble>=5.0.7
 numpy>=1.26.0,<2.0.0
 scipy>=1.13.0
 control>=0.10.0
+sympy>=1.13.0
 pytest>=8.0.0
 httpx>=0.27.0
 

@@ -118,6 +118,7 @@ export const NyquistPage: React.FC = () => {
                 onReset={handleReset}
                 loading={loading}
                 errors={fieldErrors}
+                calculateLabel="Calculate Nyquist"
               />
             </CardContent>
           </Card>

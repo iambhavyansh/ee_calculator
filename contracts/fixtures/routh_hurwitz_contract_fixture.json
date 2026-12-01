@@ -1,0 +1,127 @@
+{
+  "calculator": "control.routh-hurwitz",
+  "request": {
+    "system": {
+      "type": "tf",
+      "numerator": [
+        1.0
+      ],
+      "denominator": [
+        1.0,
+        2.0,
+        3.0,
+        6.0
+      ]
+    },
+    "characteristic_target": "denominator"
+  },
+  "response": {
+    "status": "success",
+    "calculator": "control.routh-hurwitz",
+    "results": {
+      "characteristic_target": "denominator",
+      "characteristic_polynomial": {
+        "coefficients": [
+          1.0,
+          2.0,
+          3.0,
+          6.0
+        ],
+        "text": "s^3 + 2s^2 + 3s + 6",
+        "latex": "s^{3} + 2s^{2} + 3s + 6"
+      },
+      "stability_status": "marginally_stable",
+      "is_stable": false,
+      "sign_changes": 0,
+      "rhp_root_count": 0,
+      "lhp_root_count": 1,
+      "jw_root_count": 2,
+      "special_cases": [
+        "row_of_zeros"
+      ],
+      "first_column": [
+        1.0,
+        2.0,
+        4.0,
+        6.0
+      ],
+      "auxiliary_polynomials": [
+        {
+          "row_label": "s^2",
+          "coefficients": [
+            2.0,
+            0.0,
+            6.0
+          ],
+          "text": "2s^2 + 6",
+          "latex": "2s^{2} + 6"
+        }
+      ]
+    },
+    "plots": [],
+    "tables": [
+      {
+        "id": "routh-array",
+        "title": "Routh Array",
+        "columns": [
+          {
+            "key": "row_label",
+            "label": "Power",
+            "unit": null
+          },
+          {
+            "key": "c0",
+            "label": "Col 1",
+            "unit": null
+          },
+          {
+            "key": "c1",
+            "label": "Col 2",
+            "unit": null
+          },
+          {
+            "key": "special_case",
+            "label": "Note",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "row_label": "s^3",
+            "c0": 1.0,
+            "c1": 3.0,
+            "special_case": null
+          },
+          {
+            "row_label": "s^2",
+            "c0": 2.0,
+            "c1": 6.0,
+            "special_case": null
+          },
+          {
+            "row_label": "s^1",
+            "c0": 4.0,
+            "c1": null,
+            "special_case": "row_of_zeros (from dA/ds of s^2)"
+          },
+          {
+            "row_label": "s^0",
+            "c0": 6.0,
+            "c1": null,
+            "special_case": null
+          }
+        ]
+      }
+    ],
+    "warnings": [
+      {
+        "code": "ROUTH_ROW_OF_ZEROS",
+        "message": "Special Case 2 (row of zeros) occurred at s^1; replaced using derivative of auxiliary polynomial 2s^2 + 6."
+      },
+      {
+        "code": "IMAGINARY_AXIS_POLE",
+        "message": "Characteristic polynomial has 2 simple root(s) on the imaginary axis (marginally stable)."
+      }
+    ]
+  }
+}

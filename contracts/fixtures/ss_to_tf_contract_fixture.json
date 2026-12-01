@@ -1,0 +1,80 @@
+{
+  "calculator": "control.state-space-to-transfer-function",
+  "request": {
+    "system": {
+      "type": "ss",
+      "A": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          -2.0,
+          -3.0
+        ]
+      ],
+      "B": [
+        [
+          0.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "C": [
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "D": [
+        [
+          0.0
+        ]
+      ]
+    }
+  },
+  "response": {
+    "status": "success",
+    "calculator": "control.state-space-to-transfer-function",
+    "results": {
+      "domain": "continuous",
+      "dt": null,
+      "state_order": 2,
+      "tf_order": 2,
+      "numerator": [
+        1.0
+      ],
+      "denominator": [
+        1.0,
+        3.0,
+        2.0
+      ],
+      "expression": {
+        "text": "G(s) = (1) / (s^2 + 3s + 2)",
+        "latex": "G(s) = \\frac{1}{s^{2} + 3s + 2}"
+      },
+      "poles": [
+        {
+          "re": -2.0,
+          "im": 0.0
+        },
+        {
+          "re": -1.0,
+          "im": 0.0
+        }
+      ],
+      "zeros": [
+        {
+          "re": -1125899906842626.0,
+          "im": 0.0
+        }
+      ],
+      "hidden_modes": [],
+      "dc_gain": 0.5
+    },
+    "plots": [],
+    "tables": [],
+    "warnings": []
+  }
+}

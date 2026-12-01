@@ -127,3 +127,44 @@ def has_imaginary_axis_poles(tf: control.TransferFunction) -> bool:
     else:
         return bool(np.any(np.abs(np.real(raw_poles)) < 1e-6))
 
+
+def detect_ss_hidden_modes(
+    sys_input: Union[SystemInput, Dict[str, Any]],
+    tf: control.TransferFunction,
+) -> List[Dict[str, float]]:
+    """
+    If input is state space, checks if any eigenvalues of matrix A were cancelled in conversion to transfer function.
+    Returns list of cancelled hidden modes as {re, im}.
+    """
+    if isinstance(sys_input, dict):
+        sys_type = sys_input.get("type", "tf")
+        a_matrix = sys_input.get("A")
+    else:
+        sys_type = sys_input.type
+        a_matrix = getattr(sys_input, "A", None)
+
+    if sys_type != "ss" or a_matrix is None:
+        return []
+
+    try:
+        A = np.array(a_matrix, dtype=float)
+        eigs = np.linalg.eigvals(A)
+        # Compare against minimal transfer function poles
+        tf_min = control.minreal(tf, verbose=False)
+        poles = list(tf_min.poles())
+
+        hidden_modes: List[Dict[str, float]] = []
+        matched_pole_indices = set()
+        for e in eigs:
+            matched = False
+            for idx, p in enumerate(poles):
+                if idx not in matched_pole_indices and np.isclose(e, p, atol=1e-4):
+                    matched = True
+                    matched_pole_indices.add(idx)
+                    break
+            if not matched:
+                hidden_modes.append({"re": float(np.real(e)), "im": float(np.imag(e))})
+        return hidden_modes
+    except Exception:
+        return []
+

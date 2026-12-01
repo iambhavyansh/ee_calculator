@@ -4,6 +4,12 @@ from backend.app.registry.calculator_registry import registry
 
 # Import calculator modules to trigger automatic registration
 import backend.app.calculators.control.nyquist  # noqa: F401
+import backend.app.calculators.control.bode  # noqa: F401
+import backend.app.calculators.control.pole_zero  # noqa: F401
+import backend.app.calculators.control.routh_hurwitz  # noqa: F401
+import backend.app.calculators.control.root_locus  # noqa: F401
+import backend.app.calculators.control.state_space_to_transfer_function  # noqa: F401
+import backend.app.calculators.control.time_domain  # noqa: F401
 
 v1_router = APIRouter(prefix="/api/v1")
 
