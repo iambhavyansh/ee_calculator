@@ -378,6 +378,28 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 136/136 tests passing (includes Contract §9 async job tests in `test_async_jobs.py`, unit, reference, API, and contract fixture tests in `test_convolution_logic.py`, `test_convolution_reference.py`, `test_convolution_api.py`, `test_convolution_contract.py`).
   - Frontend: 29/29 tests passing (`convolution.test.ts` across 10 test files) and `npm --prefix frontend run build` succeeds.
 
+---
+
+## 14. Phase 9: Signals Calculator 2 — Fourier Series Calculator (`signals.fourier-series`)
+
+### What Was Built
+- **Backend Module (`backend/app/calculators/signals/fourier_series/`):**
+  - `metadata.py`: Registered `id: "signals.fourier-series"`, endpoint `"/signals/fourier-series"`, `execution: "sync"`.
+  - `schemas.py`: Discriminated `FourierSignalInput` (`piecewise` period + segments table `<= 20` segments, validating expressions via `parse_time_expression`, rejecting overlaps, out-of-period ranges, and impulses; `preset` supporting `square`, `triangle`, `sawtooth`, `half_wave`, `full_wave`), `num_harmonics` in `[1, 50]` (default `10`), and `num_plot_points` in `[100, 3000]` (default `800`).
+  - `logic.py`: Unified segment-based composite Gauss-Legendre quadrature (order 16 per panel strictly inside smooth breakpoints), computing `a0`, `an`, `bn`, harmonic magnitudes/phases, symmetry classification (`even`, `odd`, `half_wave`, `none`), RMS & Parseval energy ratio, KaTeX series preview, 2-period reconstruction plot (`fourier_reconstruction`), harmonic stem spectrum (`fourier_spectrum`), and full coefficient table (`fourier-coefficients`) with `PIECEWISE_GAP_ZERO_FILLED` and `GIBBS_DISCONTINUITY_WARNING` warnings.
+  - `router.py`: Mounted `POST /api/v1/signals/fourier-series` executing in `execution_pool_manager.execute_sync` and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/fourier_series/`):**
+  - `frontend/src/api/fourierSeries.ts` & `frontend/src/api/types.ts`: Added API client and Fourier Series TypeScript interfaces.
+  - `useFourierSeriesCalculation.ts`: Draft persistence in `localStorage`, segment/preset request builder, and synchronous API execution.
+  - `FourierPlot.tsx`: Tabbed Plotly charts for 2-period waveform vs partial-sum reconstruction and harmonic magnitude/phase stem spectrum.
+  - `FourierResultsTable.tsx` & `FourierSeriesPage.tsx`: Symmetry badge, KaTeX trigonometric series banner, DC/RMS/Parseval metric cards, dynamic piecewise table editor, and harmonic table mounted at `/signals/fourier-series` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.8) and generated `contracts/fixtures/fourier_series_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 149/149 tests passing (`test_fourier_series_logic.py`, `test_fourier_series_reference.py`, `test_fourier_series_api.py`, `test_fourier_series_contract.py`).
+  - Frontend: 32/32 tests passing (`fourierSeries.test.ts` across 11 test files) and `npm --prefix frontend run build` succeeds.
+
+
 
 
 

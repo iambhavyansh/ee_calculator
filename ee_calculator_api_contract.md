@@ -961,3 +961,22 @@ schemas are finalized with each calculator's implementation.
 - **Response `plots[0]`:** `id: "convolution"`, `type: "convolution"`, `data: { mode, x, x_values, h, h_values, y, y_values, x_label, h_label, y_label }`.
 - **Response `tables`:** `[]` in continuous mode; `[convolution-samples]` (first 100 rows of `{ n, y }`) in discrete mode.
 - **Warning codes:** `CONTINUOUS_NUMERICAL_APPROXIMATION`, `BOUNDARY_TRUNCATION_WARNING`, `IMPULSE_NUMERICAL_APPROXIMATION`, `TRUNCATED_TABLE_SAMPLES`.
+
+### 13.8 `signals.fourier-series` — Fourier Series Calculator (`POST /api/v1/signals/fourier-series`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/fourier_series_contract_fixture.json`
+- **Request fields & limits:**
+  - `input`: Discriminated union (`type: "piecewise" | "preset"`).
+    - Piecewise: `period > 0`, `t_start`, non-overlapping `segments` (`{ start, end, expression }` inside `[t_start, t_start + period]`; uncovered gaps default to `0`; Dirac impulses rejected with `422 VALIDATION_ERROR`).
+    - Preset: `preset` (`"square" | "triangle" | "sawtooth" | "half_wave" | "full_wave"`), `period > 0`, `amplitude`, `duty_cycle` (`(0, 1)`), `dc_offset`.
+  - `num_harmonics`: integer in `[1, 50]` (default `10`).
+  - `num_plot_points`: integer in `[100, 3000]` (default `800`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `num_harmonics <= 50`, `period <= 10000`, `segments <= 20`, `num_plot_points` in `[100, 3000]`, segment expression length `<= 500`, AST depth `<= 20`, tokens `<= 300`.
+- **Response `results`:**
+  - `period`, `t_start`, `fundamental_freq_hz`, `fundamental_omega`, `num_harmonics`, `a0`, `an`, `bn`, `harmonics` (`{ n, freq_hz, omega, an, bn, magnitude, phase_deg }[]`), `dc_power`, `rms_value`, `truncated_rms_value`, `parseval_energy_ratio`, `series_latex`, `symmetry` (`"even" | "odd" | "half_wave" | "none"`).
+- **Response `plots`:**
+  1. `id: "reconstruction"`, `type: "fourier_reconstruction"`, `data: { t, original, reconstructed, period, t_start, num_harmonics }`.
+  2. `id: "spectrum"`, `type: "fourier_spectrum"`, `data: { n, freq_hz, magnitude, phase_deg, an, bn }`.
+- **Response `tables[0]`:** `id: "fourier-coefficients"`, rows for `n = 0..N` (`n`, `freq_hz`, `a_n`, `b_n`, `magnitude`, `phase_deg`).
+- **Warning codes:** `PIECEWISE_GAP_ZERO_FILLED`, `GIBBS_DISCONTINUITY_WARNING`.

@@ -9,6 +9,7 @@ import { RootLocusPage } from "@/features/control/root_locus/RootLocusPage";
 import { StateSpaceToTfPage } from "@/features/control/state_space_to_transfer_function/StateSpaceToTfPage";
 import { TimeDomainPage } from "@/features/control/time_domain/TimeDomainPage";
 import { ConvolutionPage } from "@/features/signals/convolution/ConvolutionPage";
+import { FourierSeriesPage } from "@/features/signals/fourier_series/FourierSeriesPage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -55,6 +56,10 @@ export const router = createBrowserRouter([
       {
         path: "signals/convolution",
         element: <ConvolutionPage />,
+      },
+      {
+        path: "signals/fourier-series",
+        element: <FourierSeriesPage />,
       },
       {
         path: "*",

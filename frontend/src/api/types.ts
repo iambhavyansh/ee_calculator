@@ -456,3 +456,92 @@ export interface ConvolutionResults {
 export type ConvolutionSyncResponse = ResponseEnvelope<ConvolutionResults>;
 export type ConvolutionPostResponse = ConvolutionSyncResponse | AcceptedJobResponse;
 
+// ============================================================================
+// Signals & Systems: Fourier Series Types
+// ============================================================================
+
+export type FourierPreset =
+  | "square"
+  | "triangle"
+  | "sawtooth"
+  | "half_wave"
+  | "full_wave";
+
+export interface PiecewiseSegmentInput {
+  start: number;
+  end: number;
+  expression: string;
+}
+
+export interface PiecewiseFourierInput {
+  type: "piecewise";
+  period: number;
+  t_start?: number;
+  segments: PiecewiseSegmentInput[];
+}
+
+export interface PresetFourierInput {
+  type: "preset";
+  preset: FourierPreset;
+  period: number;
+  amplitude?: number;
+  duty_cycle?: number;
+  dc_offset?: number;
+}
+
+export type FourierSignalInput = PiecewiseFourierInput | PresetFourierInput;
+
+export interface FourierSeriesRequest {
+  input: FourierSignalInput;
+  num_harmonics?: number;
+  num_plot_points?: number;
+}
+
+export interface HarmonicCoefficient {
+  n: number;
+  freq_hz: number;
+  omega: number;
+  an: number;
+  bn: number;
+  magnitude: number;
+  phase_deg: number;
+}
+
+export interface FourierReconstructionPlotData {
+  t: number[];
+  original: number[];
+  reconstructed: number[];
+  period: number;
+  t_start: number;
+  num_harmonics: number;
+}
+
+export interface FourierSpectrumPlotData {
+  n: number[];
+  freq_hz: number[];
+  magnitude: number[];
+  phase_deg: number[];
+  an: number[];
+  bn: number[];
+}
+
+export interface FourierSeriesResults {
+  period: number;
+  t_start: number;
+  fundamental_freq_hz: number;
+  fundamental_omega: number;
+  num_harmonics: number;
+  a0: number;
+  an: number[];
+  bn: number[];
+  harmonics: HarmonicCoefficient[];
+  dc_power: number;
+  rms_value: number;
+  truncated_rms_value: number;
+  parseval_energy_ratio: number;
+  series_latex: string;
+  symmetry: "even" | "odd" | "half_wave" | "none";
+}
+
+export type FourierSeriesResponse = ResponseEnvelope<FourierSeriesResults>;
+

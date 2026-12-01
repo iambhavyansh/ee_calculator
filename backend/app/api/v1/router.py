@@ -12,6 +12,7 @@ import backend.app.calculators.control.root_locus  # noqa: F401
 import backend.app.calculators.control.state_space_to_transfer_function  # noqa: F401
 import backend.app.calculators.control.time_domain  # noqa: F401
 import backend.app.calculators.signals.convolution  # noqa: F401
+import backend.app.calculators.signals.fourier_series  # noqa: F401
 
 v1_router = APIRouter(prefix="/api/v1")
 

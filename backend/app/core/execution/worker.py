@@ -22,6 +22,7 @@ def worker_initializer() -> None:
         import backend.app.calculators.control.state_space_to_transfer_function
         import backend.app.calculators.control.time_domain
         import backend.app.calculators.signals.convolution
+        import backend.app.calculators.signals.fourier_series
     except Exception as e:
         logger.warning("Worker pre-warm warning: %s", e)
 
@@ -45,6 +46,7 @@ def execute_calculator(calculator_id: str, payload: Dict[str, Any]) -> Dict[str,
         import backend.app.calculators.control.state_space_to_transfer_function
         import backend.app.calculators.control.time_domain
         import backend.app.calculators.signals.convolution
+        import backend.app.calculators.signals.fourier_series
 
     calculator_entry = registry.get(calculator_id)
     if not calculator_entry:
