@@ -980,3 +980,21 @@ schemas are finalized with each calculator's implementation.
   2. `id: "spectrum"`, `type: "fourier_spectrum"`, `data: { n, freq_hz, magnitude, phase_deg, an, bn }`.
 - **Response `tables[0]`:** `id: "fourier-coefficients"`, rows for `n = 0..N` (`n`, `freq_hz`, `a_n`, `b_n`, `magnitude`, `phase_deg`).
 - **Warning codes:** `PIECEWISE_GAP_ZERO_FILLED`, `GIBBS_DISCONTINUITY_WARNING`.
+
+### 13.9 `signals.laplace` — Laplace Transform (`POST /api/v1/signals/laplace`)
+
+- **Execution:** Mode-dependent via `mode_field: "operation"` — `forward` (`sync`) and `inverse` (`sync`).
+- **Fixtures:**
+  - `contracts/fixtures/laplace_forward_contract_fixture.json`
+  - `contracts/fixtures/laplace_inverse_contract_fixture.json`
+- **Request fields & limits:**
+  - `operation`: `"forward" | "inverse"`.
+  - Forward mode: `input` (`kind: "expression" | "preset"`; expressions in `t`; presets `"impulse" | "step" | "ramp" | "exp_decay" | "damped_sine" | "damped_cosine" | "shifted_step"` with `amplitude`, `decay`, `omega`, `shift >= 0`).
+  - Inverse mode: `input` (`kind: "expression" | "rational"`; expressions in `s`, or `numerator`/`denominator` descending coefficients + `delay >= 0`).
+  - Window: `t_start >= -100`, `t_end <= 1000`, `num_points` in `[50, 2000]`.
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `num_points` in `[50, 2000]`, polynomial coefficient arrays `<= 20`, parameters `<= 10000`, expression length `<= 500`, AST depth `<= 20`, tokens `<= 300`.
+- **Response `results`:**
+  - `operation`, `input_expression` (`{ text, latex }`), `output_expression` (`{ text, latex } | null`), `partial_fraction_latex` (`string | null`), `roc` (`{ condition, latex, sigma_min } | null`), `poles`, `zeros`, `initial_value` (`number | null`), `final_value` (`number | null`).
+- **Response `plots[0]`:** `id: "laplace-waveform"`, `type: "laplace_waveform"`, `data: { t, values }`.
+- **Response `tables`:** `[poles-zeros]` when poles or zeros are present; `[]` otherwise.
+- **Warning codes:** `TRANSFORM_UNEVALUATED`, `IMPULSE_NUMERICAL_APPROXIMATION`, `CAUSAL_UNILATERAL_ASSUMPTION`.

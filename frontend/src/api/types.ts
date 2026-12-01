@@ -545,3 +545,78 @@ export interface FourierSeriesResults {
 
 export type FourierSeriesResponse = ResponseEnvelope<FourierSeriesResults>;
 
+// ============================================================================
+// Signals & Systems: Laplace Transform Types
+// ============================================================================
+
+export type LaplaceOperation = "forward" | "inverse";
+export type LaplaceForwardPreset =
+  | "impulse"
+  | "step"
+  | "ramp"
+  | "exp_decay"
+  | "damped_sine"
+  | "damped_cosine"
+  | "shifted_step";
+
+export interface ForwardLaplaceInput {
+  kind: "expression" | "preset";
+  expression?: string;
+  preset?: LaplaceForwardPreset;
+  amplitude?: number;
+  decay?: number;
+  omega?: number;
+  shift?: number;
+}
+
+export interface InverseLaplaceInput {
+  kind: "expression" | "rational";
+  expression?: string;
+  numerator?: number[];
+  denominator?: number[];
+  delay?: number;
+}
+
+export interface ForwardLaplaceRequest {
+  operation: "forward";
+  input: ForwardLaplaceInput;
+  t_start?: number;
+  t_end?: number;
+  num_points?: number;
+}
+
+export interface InverseLaplaceRequest {
+  operation: "inverse";
+  input: InverseLaplaceInput;
+  t_start?: number;
+  t_end?: number;
+  num_points?: number;
+}
+
+export type LaplaceRequest = ForwardLaplaceRequest | InverseLaplaceRequest;
+
+export interface LaplaceRocInfo {
+  condition: string;
+  latex: string;
+  sigma_min: number | null;
+}
+
+export interface LaplaceWaveformPlotData {
+  t: number[];
+  values: number[];
+}
+
+export interface LaplaceResults {
+  operation: LaplaceOperation;
+  input_expression: SymbolicExpression;
+  output_expression: SymbolicExpression | null;
+  partial_fraction_latex: string | null;
+  roc: LaplaceRocInfo | null;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+  initial_value: number | null;
+  final_value: number | null;
+}
+
+export type LaplaceResponse = ResponseEnvelope<LaplaceResults>;
+

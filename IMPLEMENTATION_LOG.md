@@ -399,6 +399,29 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 149/149 tests passing (`test_fourier_series_logic.py`, `test_fourier_series_reference.py`, `test_fourier_series_api.py`, `test_fourier_series_contract.py`).
   - Frontend: 32/32 tests passing (`fourierSeries.test.ts` across 11 test files) and `npm --prefix frontend run build` succeeds.
 
+---
+
+## 15. Phase 10: Signals Calculator 3 — Laplace Transform (`signals.laplace`)
+
+### What Was Built
+- **Shared Expression Support:**
+  - Extended `backend/app/core/expressions.py` with `parse_transform_expression(expr_str, var_name="s")` to validate complex-frequency expressions while rejecting time-domain distribution helpers (`u`, `step`, `ramp`, `delta`, `impulse`).
+- **Backend Module (`backend/app/calculators/signals/laplace/`):**
+  - `metadata.py`: Registered `id: "signals.laplace"`, endpoint `"/signals/laplace"`, `mode_field: "operation"`, modes `forward` (`sync`) and `inverse` (`sync`).
+  - `schemas.py`: Discriminated `LaplaceRequest` supporting `forward` (`expression` in `t` or `preset`: `impulse`, `step`, `ramp`, `exp_decay`, `damped_sine`, `damped_cosine`, `shifted_step`) and `inverse` (`expression` in `s` or `rational` descending coefficients + `delay >= 0`), enforcing expression and polynomial limits (`422 LIMIT_EXCEEDED`).
+  - `logic.py`: SymPy unilateral `laplace_transform` & `inverse_laplace_transform` computation, partial fraction expansion, exact SymPy root extraction (avoiding repeated-pole jitter for low-degree denominators), ROC computation, Initial Value Theorem & Final Value Theorem evaluation, poles/zeros table (`poles-zeros`), and causal time-domain waveform evaluation (`laplace_waveform`) with `TRANSFORM_UNEVALUATED`, `IMPULSE_NUMERICAL_APPROXIMATION`, and `CAUSAL_UNILATERAL_ASSUMPTION` warnings.
+  - `router.py`: Mounted `POST /api/v1/signals/laplace` executing in `execution_pool_manager.execute_sync` and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/laplace/`):**
+  - `frontend/src/api/laplace.ts` & `frontend/src/api/types.ts`: Added Laplace API client and request/response types.
+  - `useLaplaceCalculation.ts`: Draft persistence in `localStorage` and forward/inverse request builders.
+  - `LaplaceResultsTable.tsx`, `LaplacePlot.tsx`, & `LaplacePage.tsx`: Forward/inverse mode switcher, expression/preset and rational coefficient forms, KaTeX input/output/partial-fraction cards, ROC badge, IVT/FVT summary cards, poles/zeros table, and Plotly time-domain plot mounted at `/signals/laplace` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.9) and generated `contracts/fixtures/laplace_forward_contract_fixture.json` and `contracts/fixtures/laplace_inverse_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 161/161 tests passing (`test_laplace_logic.py`, `test_laplace_reference.py`, `test_laplace_api.py`, `test_laplace_contract.py`).
+  - Frontend: 34/34 tests passing (`laplace.test.ts` across 12 test files) and `npm --prefix frontend run build` succeeds.
+
+
 
 
 

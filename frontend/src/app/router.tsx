@@ -10,6 +10,7 @@ import { StateSpaceToTfPage } from "@/features/control/state_space_to_transfer_f
 import { TimeDomainPage } from "@/features/control/time_domain/TimeDomainPage";
 import { ConvolutionPage } from "@/features/signals/convolution/ConvolutionPage";
 import { FourierSeriesPage } from "@/features/signals/fourier_series/FourierSeriesPage";
+import { LaplacePage } from "@/features/signals/laplace/LaplacePage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -60,6 +61,10 @@ export const router = createBrowserRouter([
       {
         path: "signals/fourier-series",
         element: <FourierSeriesPage />,
+      },
+      {
+        path: "signals/laplace",
+        element: <LaplacePage />,
       },
       {
         path: "*",

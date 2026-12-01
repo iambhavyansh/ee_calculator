@@ -308,3 +308,40 @@ def parse_discrete_expression(
         primary_var="n",
         alias_vars=("k",) if allow_k else (),
     )
+
+
+def parse_transform_expression(
+    expr_str: str,
+    var_name: str = "s",
+    max_length: int = DEFAULT_MAX_LENGTH,
+    max_depth: int = DEFAULT_MAX_DEPTH,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
+) -> ParsedTimeExpression:
+    """
+    Parses a complex-frequency transform expression in 's' or 'z'.
+    Rejects time-domain generalized-function helpers (u, step, ramp, delta, impulse).
+    """
+    parsed = parse_time_expression(
+        expr_str=expr_str,
+        allow_k=False,
+        max_length=max_length,
+        max_depth=max_depth,
+        max_tokens=max_tokens,
+        primary_var=var_name,
+    )
+    forbidden = ("Heaviside", "DiracDelta", "u(", "step(", "ramp(", "impulse(", "delta(")
+    if parsed.used_impulse or any(tok in parsed.text for tok in forbidden):
+        raise ExpressionValidationError(
+            f"Time-domain helper functions are not valid inside '{var_name}'-domain expressions."
+        )
+    # Replace real-assumed symbol with general complex symbol for symbolic transforms
+    real_sym = sp.Symbol(var_name, real=True)
+    complex_sym = sp.Symbol(var_name)
+    sympy_expr = parsed.sympy_expr.subs(real_sym, complex_sym)
+    return ParsedTimeExpression(
+        sympy_expr=sympy_expr,
+        text=str(sympy_expr),
+        latex=sp.latex(sympy_expr),
+        used_impulse=False,
+        evaluator=parsed.evaluator,
+    )
