@@ -14,6 +14,8 @@ import backend.app.calculators.control.time_domain  # noqa: F401
 import backend.app.calculators.signals.convolution  # noqa: F401
 import backend.app.calculators.signals.fourier_series  # noqa: F401
 import backend.app.calculators.signals.laplace  # noqa: F401
+import backend.app.calculators.signals.z_transform  # noqa: F401
+import backend.app.calculators.signals.sampling  # noqa: F401
 
 v1_router = APIRouter(prefix="/api/v1")
 

@@ -1,0 +1,274 @@
+{
+  "calculator": "signals.z-transform",
+  "request": {
+    "operation": "forward",
+    "input": {
+      "kind": "expression",
+      "expression": "(0.5)**n * cos(pi*n/3) * u(n)"
+    },
+    "n_end": 15
+  },
+  "response": {
+    "status": "success",
+    "calculator": "signals.z-transform",
+    "results": {
+      "operation": "forward",
+      "input_expression": {
+        "text": "0.5**n*u(n)*cos(pi*n/3)",
+        "latex": "{0.5}^{n} u{\\left(n,\\frac{1}{2} \\right)} \\cos{\\left(\\frac{\\pi n}{3} \\right)}"
+      },
+      "output_expression": {
+        "text": "(4.0*z**2*cos(0.333333333333333*pi) + 4.0*I*z**2*cos(0.166666666666667*pi) - 1.0*z - 1.0*z*cos(0.333333333333333*pi)**2 + 1.0*z*cos(0.166666666666667*pi)**2 - 2.0*I*z*cos(0.166666666666667*pi)*cos(0.333333333333333*pi))/(4.0*z**2*cos(0.333333333333333*pi) + 4.0*I*z**2*cos(0.166666666666667*pi) - 2.0*z - 2.0*z*cos(0.333333333333333*pi)**2 + 2.0*z*cos(0.166666666666667*pi)**2 - 4.0*I*z*cos(0.166666666666667*pi)*cos(0.333333333333333*pi) + 1.0*cos(0.333333333333333*pi) + 1.0*I*cos(0.166666666666667*pi))",
+        "latex": "\\frac{4.0 z^{2} \\cos{\\left(0.333333333333333 \\pi \\right)} + 4.0 i z^{2} \\cos{\\left(0.166666666666667 \\pi \\right)} - 1.0 z - 1.0 z \\cos^{2}{\\left(0.333333333333333 \\pi \\right)} + 1.0 z \\cos^{2}{\\left(0.166666666666667 \\pi \\right)} - 2.0 i z \\cos{\\left(0.166666666666667 \\pi \\right)} \\cos{\\left(0.333333333333333 \\pi \\right)}}{4.0 z^{2} \\cos{\\left(0.333333333333333 \\pi \\right)} + 4.0 i z^{2} \\cos{\\left(0.166666666666667 \\pi \\right)} - 2.0 z - 2.0 z \\cos^{2}{\\left(0.333333333333333 \\pi \\right)} + 2.0 z \\cos^{2}{\\left(0.166666666666667 \\pi \\right)} - 4.0 i z \\cos{\\left(0.166666666666667 \\pi \\right)} \\cos{\\left(0.333333333333333 \\pi \\right)} + 1.0 \\cos{\\left(0.333333333333333 \\pi \\right)} + 1.0 i \\cos{\\left(0.166666666666667 \\pi \\right)}}"
+      },
+      "partial_fraction_latex": "\\frac{2 z}{4 z - 1 + \\sqrt{3} i} + \\frac{2 z}{4 z - 1 - \\sqrt{3} i}",
+      "roc": {
+        "condition": "|z| > 0.5",
+        "latex": "|z| > 0.5",
+        "radius_min": 0.5
+      },
+      "poles": [
+        {
+          "re": 0.25,
+          "im": -0.4330127018922193
+        },
+        {
+          "re": 0.25,
+          "im": 0.4330127018922193
+        }
+      ],
+      "zeros": [
+        {
+          "re": 0.0,
+          "im": 0.0
+        },
+        {
+          "re": 0.25,
+          "im": 0.0
+        }
+      ],
+      "is_bibo_stable": true,
+      "initial_value": 1.0,
+      "final_value": 0.0
+    },
+    "plots": [
+      {
+        "id": "z-sequence",
+        "type": "z_sequence",
+        "title": "Discrete-Time Signal x[n] (Causal n \u2265 0)",
+        "data": {
+          "n": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "values": [
+            1.0,
+            0.25000000000000006,
+            -0.12499999999999994,
+            -0.125,
+            -0.03125000000000003,
+            0.01562499999999998,
+            0.015625,
+            0.003906250000000004,
+            -0.001953124999999997,
+            -0.001953125,
+            -0.0004882812500000013,
+            0.00024414062499999957,
+            0.000244140625,
+            6.103515625000018e-05,
+            -3.051757812499994e-05,
+            -3.0517578125e-05
+          ]
+        }
+      },
+      {
+        "id": "z-pole-zero",
+        "type": "z_pole_zero",
+        "title": "z-Plane Pole-Zero & Unit Circle Diagram",
+        "data": {
+          "poles": [
+            {
+              "re": 0.25,
+              "im": -0.4330127018922193
+            },
+            {
+              "re": 0.25,
+              "im": 0.4330127018922193
+            }
+          ],
+          "zeros": [
+            {
+              "re": 0.0,
+              "im": 0.0
+            },
+            {
+              "re": 0.25,
+              "im": 0.0
+            }
+          ],
+          "roc_radius": 0.5
+        }
+      }
+    ],
+    "tables": [
+      {
+        "id": "z-samples",
+        "title": "Causal Sequence Samples x[n]",
+        "columns": [
+          {
+            "key": "n",
+            "label": "n",
+            "unit": null
+          },
+          {
+            "key": "x",
+            "label": "x[n]",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "n": 0,
+            "x": 1.0
+          },
+          {
+            "n": 1,
+            "x": 0.25000000000000006
+          },
+          {
+            "n": 2,
+            "x": -0.12499999999999994
+          },
+          {
+            "n": 3,
+            "x": -0.125
+          },
+          {
+            "n": 4,
+            "x": -0.03125000000000003
+          },
+          {
+            "n": 5,
+            "x": 0.01562499999999998
+          },
+          {
+            "n": 6,
+            "x": 0.015625
+          },
+          {
+            "n": 7,
+            "x": 0.003906250000000004
+          },
+          {
+            "n": 8,
+            "x": -0.001953124999999997
+          },
+          {
+            "n": 9,
+            "x": -0.001953125
+          },
+          {
+            "n": 10,
+            "x": -0.0004882812500000013
+          },
+          {
+            "n": 11,
+            "x": 0.00024414062499999957
+          },
+          {
+            "n": 12,
+            "x": 0.000244140625
+          },
+          {
+            "n": 13,
+            "x": 6.103515625000018e-05
+          },
+          {
+            "n": 14,
+            "x": -3.051757812499994e-05
+          },
+          {
+            "n": 15,
+            "x": -3.0517578125e-05
+          }
+        ]
+      },
+      {
+        "id": "z-poles-zeros",
+        "title": "z-Plane Poles & Zeros",
+        "columns": [
+          {
+            "key": "kind",
+            "label": "Type",
+            "unit": null
+          },
+          {
+            "key": "re",
+            "label": "Real",
+            "unit": null
+          },
+          {
+            "key": "im",
+            "label": "Imag",
+            "unit": null
+          },
+          {
+            "key": "magnitude",
+            "label": "|z|",
+            "unit": null
+          },
+          {
+            "key": "angle_deg",
+            "label": "Angle (deg)",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "kind": "Pole",
+            "re": 0.25,
+            "im": -0.4330127018922193,
+            "magnitude": 0.5,
+            "angle_deg": -59.99999999999999
+          },
+          {
+            "kind": "Pole",
+            "re": 0.25,
+            "im": 0.4330127018922193,
+            "magnitude": 0.5,
+            "angle_deg": 59.99999999999999
+          },
+          {
+            "kind": "Zero",
+            "re": 0.0,
+            "im": 0.0,
+            "magnitude": 0.0,
+            "angle_deg": 0.0
+          },
+          {
+            "kind": "Zero",
+            "re": 0.25,
+            "im": 0.0,
+            "magnitude": 0.25,
+            "angle_deg": 0.0
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

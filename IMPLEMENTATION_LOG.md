@@ -421,6 +421,48 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 161/161 tests passing (`test_laplace_logic.py`, `test_laplace_reference.py`, `test_laplace_api.py`, `test_laplace_contract.py`).
   - Frontend: 34/34 tests passing (`laplace.test.ts` across 12 test files) and `npm --prefix frontend run build` succeeds.
 
+---
+
+## 16. Phase 11: Signals Calculator 4 — Z-Transform (`signals.z-transform`)
+
+### What Was Built
+- **Backend Module (`backend/app/calculators/signals/z_transform/`):**
+  - `metadata.py`: Registered `id: "signals.z-transform"`, endpoint `"/signals/z-transform"`, `mode_field: "operation"`, modes `forward` (`sync`) and `inverse` (`sync`).
+  - `schemas.py`: Discriminated `ZTransformRequest` supporting `forward` (`expression` in `n` via `parse_discrete_expression`, `preset`: `impulse`, `step`, `ramp`, `exponential`, `damped_sine`, `damped_cosine`, `shifted_step`, and finite `sequence` arrays) and `inverse` (`expression` in `z` via `parse_transform_expression`, or `rational` `numerator`/`denominator` supporting `"z_inv"` and `"z"` conventions), enforcing horizon and polynomial limits (`422 LIMIT_EXCEEDED`).
+  - `logic.py`: Fast exact symbolic causal unilateral Z-transform via geometric/binomial series and trigonometric identities, DSP $X(z)/z$ partial fraction decomposition (using rational denominator approximation without algebraic-radical hangs), symbolic inverse $x[n]$ pairing complex-conjugate poles cleanly, exact numerical sequence impulse response via `scipy.signal.lfilter`, unit-circle BIBO stability check, ROC $|z| > r_{\max}$, IVT/FVT, stem sequence & unit-circle pole-zero plots (`z_sequence`, `z_pole_zero`), and `z-samples` / `z-poles-zeros` tables.
+  - `router.py`: Mounted `POST /api/v1/signals/z-transform` executing in `execution_pool_manager.execute_sync` and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/z_transform/`):**
+  - `frontend/src/api/zTransform.ts` & `frontend/src/api/types.ts`: Added Z-transform API client and TypeScript types.
+  - `useZTransformCalculation.ts`: Draft persistence in `localStorage` and request builder (`buildZTransformRequest`).
+  - `ZTransformPlot.tsx`, `ZTransformResultsTable.tsx`, & `ZTransformPage.tsx`: Forward/inverse switcher, expression/preset/sequence and DSP `z⁻¹`/`z` coefficient builders, BIBO stability & ROC badges, KaTeX input/output/PFE cards, IVT/FVT metrics, tables, and tabbed stem sequence vs. unit-circle pole-zero Plotly plot mounted at `/signals/z-transform` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.10) and generated `contracts/fixtures/z_transform_forward_contract_fixture.json` and `contracts/fixtures/z_transform_inverse_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 173/173 tests passing (`test_z_transform_logic.py`, `test_z_transform_reference.py`, `test_z_transform_api.py`, `test_z_transform_contract.py`).
+  - Frontend: 36/36 tests passing (`zTransform.test.ts` across 13 test files) and `npm --prefix frontend run build` succeeds.
+
+---
+
+## 17. Phase 12: Signals Calculator 5 — Sampling Calculator (`signals.sampling`)
+
+### What Was Built
+- **Backend Module (`backend/app/calculators/signals/sampling/`):**
+  - `metadata.py`: Registered `id: "signals.sampling"`, endpoint `"/signals/sampling"`, `execution: "sync"`.
+  - `schemas.py`: Discriminated `SamplingSignalInput` (`tones` with multi-component `{ amplitude, freq_hz, phase_deg }` + `dc_offset`, or `expression` in `t` via `parse_time_expression`, rejecting impulses), positive `sampling_rate_hz`, optional `t_start`/`t_end`, enforcing `<= 2000` sample count and `<= 3000` continuous plot points (`422 LIMIT_EXCEEDED`).
+  - `logic.py`: Extracts exact component frequencies & $f_{\max}$ from tones, trig sums/products (AM modulation & integer powers via `exp` expansion), and scaled `sinc(...)` signals (`|B|/2`), evaluates Nyquist rate ($2 f_{\max}$), minimum sampling rate, oversampling ratio, and adequacy (`adequate`, `critical`, `undersampled`); gracefully falls back to `200 OK` with plot, `FREQUENCY_CONTENT_INDETERMINATE` warning, and `null` Nyquist rate when bandwidth cannot be determined symbolically. Returns `sampling_comparison` plot and `sampled-values` table.
+  - `router.py`: Mounted `POST /api/v1/signals/sampling` executing in `execution_pool_manager.execute_sync` and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/sampling/`):**
+  - `frontend/src/api/sampling.ts` & `frontend/src/api/types.ts`: Added Sampling API client and types.
+  - `useSamplingCalculation.ts`: Draft persistence in `localStorage` and request builder (`buildSamplingRequest`).
+  - `SamplingPlot.tsx`, `SamplingResultsTable.tsx`, & `SamplingPage.tsx`: Multi-tone builder & symbolic expression tabs, Nyquist adequacy badge (`Adequate`, `Critical Boundary`, `Undersampled`, `Indeterminate`), metrics cards, detected component badges, sampled values table, and Plotly continuous-vs-sampled stem overlay mounted at `/signals/sampling` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.11) and generated `contracts/fixtures/sampling_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 182/182 tests passing (`test_sampling_logic.py`, `test_sampling_reference.py`, `test_sampling_api.py`, `test_sampling_contract.py`).
+  - Frontend: 38/38 tests passing (`sampling.test.ts` across 14 test files) and `npm --prefix frontend run build` succeeds.
+
+
+
 
 
 

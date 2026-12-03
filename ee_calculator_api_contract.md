@@ -998,3 +998,39 @@ schemas are finalized with each calculator's implementation.
 - **Response `plots[0]`:** `id: "laplace-waveform"`, `type: "laplace_waveform"`, `data: { t, values }`.
 - **Response `tables`:** `[poles-zeros]` when poles or zeros are present; `[]` otherwise.
 - **Warning codes:** `TRANSFORM_UNEVALUATED`, `IMPULSE_NUMERICAL_APPROXIMATION`, `CAUSAL_UNILATERAL_ASSUMPTION`.
+
+### 13.10 `signals.z-transform` — Z-Transform (`POST /api/v1/signals/z-transform`)
+
+- **Execution:** Mode-dependent via `mode_field: "operation"` — `forward` (`sync`) and `inverse` (`sync`).
+- **Fixtures:**
+  - `contracts/fixtures/z_transform_forward_contract_fixture.json`
+  - `contracts/fixtures/z_transform_inverse_contract_fixture.json`
+- **Request fields & limits:**
+  - `operation`: `"forward" | "inverse"`.
+  - Forward mode: `input` (`kind: "expression" | "preset" | "sequence"`; discrete expressions in `n`; presets `"impulse" | "step" | "ramp" | "exponential" | "damped_sine" | "damped_cosine" | "shifted_step"` with `amplitude`, `base`, `omega`, `shift >= 0`; finite `values` array `<= 200` with `start_index`).
+  - Inverse mode: `input` (`kind: "expression" | "rational"`; expressions in `z`, or `numerator`/`denominator` arrays `<= 20` with `convention: "z_inv" | "z"`).
+  - Horizon: `n_end` integer in `[5, 200]`.
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `n_end` in `[5, 200]`, sequence length `<= 200`, polynomial arrays `<= 20`, parameters `<= 10000`, expression length `<= 500`, AST depth `<= 20`, tokens `<= 300`.
+- **Response `results`:**
+  - `operation`, `input_expression`, `output_expression`, `partial_fraction_latex`, `roc` (`{ condition, latex, radius_min }`), `poles`, `zeros`, `is_bibo_stable`, `initial_value`, `final_value`.
+- **Response `plots`:**
+  1. `id: "z-sequence"`, `type: "z_sequence"`, `data: { n, values }`.
+  2. `id: "z-pole-zero"`, `type: "z_pole_zero"`, `data: { poles, zeros, roc_radius }`.
+- **Response `tables`:** `[z-samples]` (first 100 samples of `{ n, x }`) and `[z-poles-zeros]` when poles or zeros are present.
+- **Warning codes:** `TRANSFORM_UNEVALUATED`, `UNILATERAL_NEGATIVE_INDICES_IGNORED`, `IMPROPER_NONCAUSAL_WARNING`.
+
+### 13.11 `signals.sampling` — Sampling Calculator (`POST /api/v1/signals/sampling`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/sampling_contract_fixture.json`
+- **Request fields & limits:**
+  - `signal`: Discriminated union (`kind: "tones" | "expression"`).
+    - `tones`: `components` (`{ amplitude, freq_hz >= 0, phase_deg }[]`, `1..20`), `dc_offset`.
+    - `expression`: safe time expression in `t` (`<= 500` chars, AST depth `<= 20`, tokens `<= 300`; Dirac impulses rejected with `422 VALIDATION_ERROR`).
+  - `sampling_rate_hz > 0`, optional `t_start`, `t_end` (auto-selected when omitted), `num_continuous_points` (`100..3000`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): max `2000` sampled points in `[t_start, t_end]`, `freq_hz` / `sampling_rate_hz <= 1e9`, `components <= 20`.
+- **Response `results`:**
+  - `expression`, `f_max_hz` (`number | null`), `nyquist_rate_hz` (`number | null`), `min_sampling_freq_hz` (`number | null`), `sampling_rate_hz`, `sampling_period_s`, `oversampling_ratio` (`number | null`), `rate_status` (`"adequate" | "critical" | "undersampled" | "indeterminate"`), `detected_frequencies_hz`, `num_samples`.
+- **Response `plots[0]`:** `id: "sampling-comparison"`, `type: "sampling_comparison"`, `data: { t_continuous, continuous_values, t_sampled, sampled_values, sampling_rate_hz, nyquist_rate_hz }`.
+- **Response `tables[0]`:** `id: "sampled-values"`, first 100 rows of `{ n, t_s, value }`.
+- **Warning codes:** `FREQUENCY_CONTENT_INDETERMINATE`, `CRITICAL_SAMPLING_BOUNDARY`, `UNDERSAMPLED_ALIASING_RISK`, `TRUNCATED_TABLE_SAMPLES`.

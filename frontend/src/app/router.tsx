@@ -11,6 +11,8 @@ import { TimeDomainPage } from "@/features/control/time_domain/TimeDomainPage";
 import { ConvolutionPage } from "@/features/signals/convolution/ConvolutionPage";
 import { FourierSeriesPage } from "@/features/signals/fourier_series/FourierSeriesPage";
 import { LaplacePage } from "@/features/signals/laplace/LaplacePage";
+import { ZTransformPage } from "@/features/signals/z_transform/ZTransformPage";
+import { SamplingPage } from "@/features/signals/sampling/SamplingPage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -65,6 +67,14 @@ export const router = createBrowserRouter([
       {
         path: "signals/laplace",
         element: <LaplacePage />,
+      },
+      {
+        path: "signals/z-transform",
+        element: <ZTransformPage />,
+      },
+      {
+        path: "signals/sampling",
+        element: <SamplingPage />,
       },
       {
         path: "*",

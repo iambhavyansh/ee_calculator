@@ -620,3 +620,138 @@ export interface LaplaceResults {
 
 export type LaplaceResponse = ResponseEnvelope<LaplaceResults>;
 
+// ============================================================================
+// Signals & Systems: Z-Transform Types
+// ============================================================================
+
+export type ZOperation = "forward" | "inverse";
+export type ZForwardPreset =
+  | "impulse"
+  | "step"
+  | "ramp"
+  | "exponential"
+  | "damped_sine"
+  | "damped_cosine"
+  | "shifted_step";
+
+export interface ForwardZInput {
+  kind: "expression" | "preset" | "sequence";
+  expression?: string;
+  preset?: ZForwardPreset;
+  amplitude?: number;
+  base?: number;
+  omega?: number;
+  shift?: number;
+  values?: number[];
+  start_index?: number;
+}
+
+export interface InverseZInput {
+  kind: "expression" | "rational";
+  expression?: string;
+  numerator?: number[];
+  denominator?: number[];
+  convention?: "z_inv" | "z";
+}
+
+export interface ForwardZRequest {
+  operation: "forward";
+  input: ForwardZInput;
+  n_end?: number;
+}
+
+export interface InverseZRequest {
+  operation: "inverse";
+  input: InverseZInput;
+  n_end?: number;
+}
+
+export type ZTransformRequest = ForwardZRequest | InverseZRequest;
+
+export interface ZRocInfo {
+  condition: string;
+  latex: string;
+  radius_min: number | null;
+}
+
+export interface ZSequencePlotData {
+  n: number[];
+  values: number[];
+}
+
+export interface ZPoleZeroPlotData {
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+  roc_radius: number | null;
+}
+
+export interface ZTransformResults {
+  operation: ZOperation;
+  input_expression: SymbolicExpression;
+  output_expression: SymbolicExpression | null;
+  partial_fraction_latex: string | null;
+  roc: ZRocInfo | null;
+  poles: ComplexNumber[];
+  zeros: ComplexNumber[];
+  is_bibo_stable: boolean | null;
+  initial_value: number | null;
+  final_value: number | null;
+}
+
+export type ZTransformResponse = ResponseEnvelope<ZTransformResults>;
+
+// ============================================================================
+// Signals & Systems: Sampling Calculator Types
+// ============================================================================
+
+export interface ToneComponentInput {
+  amplitude: number;
+  freq_hz: number;
+  phase_deg?: number;
+}
+
+export interface TonesSignalInput {
+  kind: "tones";
+  components: ToneComponentInput[];
+  dc_offset?: number;
+}
+
+export interface ExpressionSignalInput {
+  kind: "expression";
+  expression: string;
+}
+
+export type SamplingSignalInput = TonesSignalInput | ExpressionSignalInput;
+
+export interface SamplingRequest {
+  signal: SamplingSignalInput;
+  sampling_rate_hz: number;
+  t_start?: number;
+  t_end?: number;
+  num_continuous_points?: number;
+}
+
+export interface SamplingComparisonPlotData {
+  t_continuous: number[];
+  continuous_values: number[];
+  t_sampled: number[];
+  sampled_values: number[];
+  sampling_rate_hz: number;
+  nyquist_rate_hz: number | null;
+}
+
+export interface SamplingResults {
+  expression: SymbolicExpression;
+  f_max_hz: number | null;
+  nyquist_rate_hz: number | null;
+  min_sampling_freq_hz: number | null;
+  sampling_rate_hz: number;
+  sampling_period_s: number;
+  oversampling_ratio: number | null;
+  rate_status: "adequate" | "critical" | "undersampled" | "indeterminate";
+  detected_frequencies_hz: number[];
+  num_samples: number;
+}
+
+export type SamplingResponse = ResponseEnvelope<SamplingResults>;
+

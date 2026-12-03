@@ -1,0 +1,283 @@
+{
+  "calculator": "signals.z-transform",
+  "request": {
+    "operation": "inverse",
+    "input": {
+      "kind": "rational",
+      "numerator": [
+        1.0,
+        -0.5
+      ],
+      "denominator": [
+        1.0,
+        -1.2,
+        0.5
+      ],
+      "convention": "z_inv"
+    },
+    "n_end": 15
+  },
+  "response": {
+    "status": "success",
+    "calculator": "signals.z-transform",
+    "results": {
+      "operation": "inverse",
+      "input_expression": {
+        "text": "5*z*(2*z - 1)/(10*z**2 - 12*z + 5)",
+        "latex": "\\frac{5 z \\left(2 z - 1\\right)}{10 z^{2} - 12 z + 5}"
+      },
+      "output_expression": {
+        "text": "1.035098339*0.7071067812**n*u(n)*cos(0.5575988267*n - 0.2611574109)",
+        "latex": "1.035098339 {0.7071067812}^{n} u{\\left(n \\right)} \\cos{\\left(0.5575988267 n - 0.2611574109 \\right)}"
+      },
+      "partial_fraction_latex": "\\frac{5 z \\left(14 + \\sqrt{14} i\\right)}{14 \\left(10 z - 6 + \\sqrt{14} i\\right)} + \\frac{5 z \\left(14 - \\sqrt{14} i\\right)}{14 \\left(10 z - 6 - \\sqrt{14} i\\right)}",
+      "roc": {
+        "condition": "|z| > 0.7071",
+        "latex": "|z| > 0.7071",
+        "radius_min": 0.7071067811865476
+      },
+      "poles": [
+        {
+          "re": 0.6,
+          "im": -0.37416573867739417
+        },
+        {
+          "re": 0.6,
+          "im": 0.37416573867739417
+        }
+      ],
+      "zeros": [
+        {
+          "re": 0.0,
+          "im": 0.0
+        },
+        {
+          "re": 0.5,
+          "im": 0.0
+        }
+      ],
+      "is_bibo_stable": true,
+      "initial_value": 1.0,
+      "final_value": 0.0
+    },
+    "plots": [
+      {
+        "id": "z-sequence",
+        "type": "z_sequence",
+        "title": "Discrete-Time Signal x[n] (Causal n \u2265 0)",
+        "data": {
+          "n": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "values": [
+            1.0,
+            0.7,
+            0.33999999999999997,
+            0.057999999999999996,
+            -0.10040000000000002,
+            -0.14948,
+            -0.129176,
+            -0.08027120000000001,
+            -0.031737440000000006,
+            0.0020506720000000034,
+            0.018329526400000008,
+            0.020970095680000005,
+            0.015999351616000003,
+            0.0087141740992,
+            0.002457333111039999,
+            -0.0014082873163520017
+          ]
+        }
+      },
+      {
+        "id": "z-pole-zero",
+        "type": "z_pole_zero",
+        "title": "z-Plane Pole-Zero & Unit Circle Diagram",
+        "data": {
+          "poles": [
+            {
+              "re": 0.6,
+              "im": -0.37416573867739417
+            },
+            {
+              "re": 0.6,
+              "im": 0.37416573867739417
+            }
+          ],
+          "zeros": [
+            {
+              "re": 0.0,
+              "im": 0.0
+            },
+            {
+              "re": 0.5,
+              "im": 0.0
+            }
+          ],
+          "roc_radius": 0.7071067811865476
+        }
+      }
+    ],
+    "tables": [
+      {
+        "id": "z-samples",
+        "title": "Causal Sequence Samples x[n]",
+        "columns": [
+          {
+            "key": "n",
+            "label": "n",
+            "unit": null
+          },
+          {
+            "key": "x",
+            "label": "x[n]",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "n": 0,
+            "x": 1.0
+          },
+          {
+            "n": 1,
+            "x": 0.7
+          },
+          {
+            "n": 2,
+            "x": 0.33999999999999997
+          },
+          {
+            "n": 3,
+            "x": 0.057999999999999996
+          },
+          {
+            "n": 4,
+            "x": -0.10040000000000002
+          },
+          {
+            "n": 5,
+            "x": -0.14948
+          },
+          {
+            "n": 6,
+            "x": -0.129176
+          },
+          {
+            "n": 7,
+            "x": -0.08027120000000001
+          },
+          {
+            "n": 8,
+            "x": -0.031737440000000006
+          },
+          {
+            "n": 9,
+            "x": 0.0020506720000000034
+          },
+          {
+            "n": 10,
+            "x": 0.018329526400000008
+          },
+          {
+            "n": 11,
+            "x": 0.020970095680000005
+          },
+          {
+            "n": 12,
+            "x": 0.015999351616000003
+          },
+          {
+            "n": 13,
+            "x": 0.0087141740992
+          },
+          {
+            "n": 14,
+            "x": 0.002457333111039999
+          },
+          {
+            "n": 15,
+            "x": -0.0014082873163520017
+          }
+        ]
+      },
+      {
+        "id": "z-poles-zeros",
+        "title": "z-Plane Poles & Zeros",
+        "columns": [
+          {
+            "key": "kind",
+            "label": "Type",
+            "unit": null
+          },
+          {
+            "key": "re",
+            "label": "Real",
+            "unit": null
+          },
+          {
+            "key": "im",
+            "label": "Imag",
+            "unit": null
+          },
+          {
+            "key": "magnitude",
+            "label": "|z|",
+            "unit": null
+          },
+          {
+            "key": "angle_deg",
+            "label": "Angle (deg)",
+            "unit": null
+          }
+        ],
+        "rows": [
+          {
+            "kind": "Pole",
+            "re": 0.6,
+            "im": -0.37416573867739417,
+            "magnitude": 0.7071067811865476,
+            "angle_deg": -31.94805943133005
+          },
+          {
+            "kind": "Pole",
+            "re": 0.6,
+            "im": 0.37416573867739417,
+            "magnitude": 0.7071067811865476,
+            "angle_deg": 31.94805943133005
+          },
+          {
+            "kind": "Zero",
+            "re": 0.0,
+            "im": 0.0,
+            "magnitude": 0.0,
+            "angle_deg": 0.0
+          },
+          {
+            "kind": "Zero",
+            "re": 0.5,
+            "im": 0.0,
+            "magnitude": 0.5,
+            "angle_deg": 0.0
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}
