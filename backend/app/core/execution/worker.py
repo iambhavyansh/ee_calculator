@@ -26,6 +26,8 @@ def worker_initializer() -> None:
         import backend.app.calculators.signals.laplace
         import backend.app.calculators.signals.z_transform
         import backend.app.calculators.signals.sampling
+        import backend.app.calculators.signals.waveform
+        import backend.app.calculators.signals.differential_equation
     except Exception as e:
         logger.warning("Worker pre-warm warning: %s", e)
 
@@ -53,6 +55,8 @@ def execute_calculator(calculator_id: str, payload: Dict[str, Any]) -> Dict[str,
         import backend.app.calculators.signals.laplace
         import backend.app.calculators.signals.z_transform
         import backend.app.calculators.signals.sampling
+        import backend.app.calculators.signals.waveform
+        import backend.app.calculators.signals.differential_equation
 
     calculator_entry = registry.get(calculator_id)
     if not calculator_entry:

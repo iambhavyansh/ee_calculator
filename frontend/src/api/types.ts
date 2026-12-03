@@ -755,3 +755,128 @@ export interface SamplingResults {
 
 export type SamplingResponse = ResponseEnvelope<SamplingResults>;
 
+// ============================================================================
+// Signals & Systems: EE Waveform Generator Types
+// ============================================================================
+
+export type WaveformType =
+  | "sine"
+  | "square"
+  | "triangle"
+  | "sawtooth"
+  | "single_pulse"
+  | "pulse_train"
+  | "step"
+  | "ramp"
+  | "impulse"
+  | "half_wave"
+  | "full_wave"
+  | "three_phase";
+
+export interface WaveformRequest {
+  waveform_type: WaveformType;
+  amplitude?: number;
+  frequency_hz?: number;
+  phase_deg?: number;
+  dc_offset?: number;
+  duty_cycle?: number;
+  delay_s?: number;
+  pulse_width_s?: number;
+  phase_sequence?: "ABC" | "ACB";
+  t_start?: number;
+  t_end?: number;
+  num_points?: number;
+}
+
+export interface WaveformSeries {
+  name: string;
+  values: number[];
+}
+
+export interface WaveformPlotData {
+  t: number[];
+  series: WaveformSeries[];
+}
+
+export interface WaveformResults {
+  waveform_type: WaveformType;
+  expression: SymbolicExpression;
+  period_s: number | null;
+  t_start: number;
+  t_end: number;
+  dt: number;
+  peak_positive: number;
+  peak_negative: number;
+  peak_to_peak: number;
+  mean_value: number;
+  rms_value: number;
+  crest_factor: number | null;
+  form_factor: number | null;
+  line_to_line_rms: number | null;
+}
+
+export type WaveformResponse = ResponseEnvelope<WaveformResults>;
+
+// ============================================================================
+// Signals & Systems: Differential Equation Solver Types
+// ============================================================================
+
+export type OdeSolutionType = "symbolic" | "numerical";
+
+export interface LinearForcingInput {
+  kind: "preset" | "expression";
+  preset?: "zero" | "step" | "impulse" | "ramp" | "sine" | "exp_decay";
+  amplitude?: number;
+  omega?: number;
+  decay?: number;
+  expression?: string;
+}
+
+export interface LinearOdeInput {
+  kind: "linear";
+  lhs_coefficients: number[];
+  forcing: LinearForcingInput;
+  initial_conditions?: number[];
+}
+
+export interface TextOdeInput {
+  kind: "text";
+  equation: string;
+  initial_conditions?: number[];
+}
+
+export interface DifferentialEquationRequest {
+  solution_type: OdeSolutionType;
+  ode: LinearOdeInput | TextOdeInput;
+  t_start?: number;
+  t_end?: number | null;
+  num_points?: number;
+}
+
+export interface DifferentialEquationPlotData {
+  t: number[];
+  y: number[];
+  dy_dt?: number[];
+}
+
+export interface DifferentialEquationResults {
+  solution_type_requested: OdeSolutionType;
+  solution_type_actual: OdeSolutionType;
+  order: number;
+  ode_expression: SymbolicExpression;
+  symbolic_solution: SymbolicExpression | null;
+  characteristic_roots: ComplexNumber[];
+  t_start: number;
+  t_end: number;
+  num_points: number;
+  range_source: "user" | "time_constant_estimate" | "default_fixed";
+  final_value_in_window: number | null;
+  peak_magnitude: number | null;
+  peak_at: number | null;
+}
+
+export type DifferentialEquationSyncResponse = ResponseEnvelope<DifferentialEquationResults>;
+export type DifferentialEquationPostResponse =
+  | DifferentialEquationSyncResponse
+  | AcceptedJobResponse;
+

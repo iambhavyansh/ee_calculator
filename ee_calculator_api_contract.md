@@ -1034,3 +1034,36 @@ schemas are finalized with each calculator's implementation.
 - **Response `plots[0]`:** `id: "sampling-comparison"`, `type: "sampling_comparison"`, `data: { t_continuous, continuous_values, t_sampled, sampled_values, sampling_rate_hz, nyquist_rate_hz }`.
 - **Response `tables[0]`:** `id: "sampled-values"`, first 100 rows of `{ n, t_s, value }`.
 - **Warning codes:** `FREQUENCY_CONTENT_INDETERMINATE`, `CRITICAL_SAMPLING_BOUNDARY`, `UNDERSAMPLED_ALIASING_RISK`, `TRUNCATED_TABLE_SAMPLES`.
+
+### 13.12 `signals.waveform` — EE Waveform Generator (`POST /api/v1/signals/waveform`)
+
+- **Execution:** `sync`
+- **Fixture:** `contracts/fixtures/waveform_contract_fixture.json`
+- **Request fields & limits:**
+  - `waveform_type`: `"sine" | "square" | "triangle" | "sawtooth" | "single_pulse" | "pulse_train" | "step" | "ramp" | "impulse" | "half_wave" | "full_wave" | "three_phase"`.
+  - Parameters: `amplitude`, `frequency_hz > 0` (periodic/rectified/3-phase), `phase_deg`, `dc_offset`, `duty_cycle` (`(0, 1)` for `square`/`pulse_train`), `delay_s`, `pulse_width_s > 0` (`single_pulse`), `phase_sequence` (`"ABC" | "ACB"` for `three_phase`), `t_start`, optional `t_end`, `num_points` (`50..5000`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): `num_points` in `[50, 5000]`, `frequency_hz <= 1e9`, `amplitude`/`dc_offset` `<= 1e6`, time span `<= 1e4`.
+- **Response `results`:**
+  - `waveform_type`, `expression` (`{ text, latex }`), `period_s` (`number | null`), `t_start`, `t_end`, `dt`, `peak_positive`, `peak_negative`, `peak_to_peak`, `mean_value`, `rms_value`, `crest_factor`, `form_factor`, `line_to_line_rms` (`number | null`).
+- **Response `plots[0]`:** `id: "waveform"`, `type: "waveform"`, `data: { t, series: [{ name, values }] }`.
+- **Response `tables[0]`:** `id: "waveform-metrics"`, per-series measurements (`series`, `peak_positive`, `peak_negative`, `peak_to_peak`, `mean_value`, `rms_value`).
+- **Warning codes:** `IMPULSE_NUMERICAL_APPROXIMATION`.
+
+### 13.13 `signals.differential-equation` — Differential Equation Solver (`POST /api/v1/signals/differential-equation`)
+
+- **Execution:** Mode-dependent via `mode_field: "solution_type"` — `symbolic` runs `sync` (`200 OK` with automatic numerical fallback); `numerical` runs `async` (`202 Accepted` + `GET /api/v1/jobs/{job_id}`).
+- **Fixtures:**
+  - `contracts/fixtures/differential_equation_symbolic_contract_fixture.json`
+  - `contracts/fixtures/differential_equation_numerical_contract_fixture.json`
+- **Request fields & limits:**
+  - `solution_type`: `"symbolic" | "numerical"`.
+  - `ode`: Discriminated union (`kind: "linear" | "text"`).
+    - `linear`: `lhs_coefficients` (`2..7` coefficients, order `1..6`, leading coefficient `!= 0`), `forcing` (`preset: "zero" | "step" | "impulse" | "ramp" | "sine" | "exp_decay"` or safe `expression` in `t`), `initial_conditions` matching order.
+    - `text`: single-variable 1st/2nd-order ODE string (`y`, `y'`, `y''`, `diff(y(t), t)` vs `t`); order `> 2` and systems of ODEs rejected with `422 VALIDATION_ERROR`.
+  - Horizon: `t_start`, optional `t_end` (`null` estimates `~5/tau` for stable linear ODEs or fixed `+10s` default), `num_points` (`50..5000`).
+  - Per-calculator limits (`422 LIMIT_EXCEEDED`): linear order `<= 6`, `num_points` in `[50, 5000]`, time span `<= 1000`, expression/equation length `<= 500`, AST depth `<= 20`, tokens `<= 300`.
+- **Response `results`:**
+  - `solution_type_requested`, `solution_type_actual`, `order`, `ode_expression`, `symbolic_solution`, `characteristic_roots`, `t_start`, `t_end`, `num_points`, `range_source` (`"user" | "time_constant_estimate" | "default_fixed"`), `final_value_in_window`, `peak_magnitude`, `peak_at`.
+- **Response `plots[0]`:** `id: "ode-solution"`, `type: "ode_solution"`, `data: { t, y, dy_dt? }`.
+- **Response `tables`:** `[characteristic-roots]` for linear ODEs; `[]` otherwise.
+- **Warning codes:** `SYMBOLIC_FALLBACK_TO_NUMERICAL`, `NUMERICAL_APPROXIMATION_WARNING`, `DEFAULT_HORIZON_USED`, `IMPULSE_NUMERICAL_APPROXIMATION`.

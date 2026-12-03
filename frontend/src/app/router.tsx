@@ -13,6 +13,8 @@ import { FourierSeriesPage } from "@/features/signals/fourier_series/FourierSeri
 import { LaplacePage } from "@/features/signals/laplace/LaplacePage";
 import { ZTransformPage } from "@/features/signals/z_transform/ZTransformPage";
 import { SamplingPage } from "@/features/signals/sampling/SamplingPage";
+import { WaveformPage } from "@/features/signals/waveform/WaveformPage";
+import { DifferentialEquationPage } from "@/features/signals/differential_equation/DifferentialEquationPage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -75,6 +77,14 @@ export const router = createBrowserRouter([
       {
         path: "signals/sampling",
         element: <SamplingPage />,
+      },
+      {
+        path: "signals/waveform",
+        element: <WaveformPage />,
+      },
+      {
+        path: "signals/differential-equation",
+        element: <DifferentialEquationPage />,
       },
       {
         path: "*",

@@ -461,6 +461,48 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 182/182 tests passing (`test_sampling_logic.py`, `test_sampling_reference.py`, `test_sampling_api.py`, `test_sampling_contract.py`).
   - Frontend: 38/38 tests passing (`sampling.test.ts` across 14 test files) and `npm --prefix frontend run build` succeeds.
 
+---
+
+## 18. Phase 13: Signals Calculator 6 — EE Waveform Generator (`signals.waveform`)
+
+### What Was Built
+- **Backend Module (`backend/app/calculators/signals/waveform/`):**
+  - `metadata.py`: Registered `id: "signals.waveform"`, endpoint `"/signals/waveform"`, `execution: "sync"`.
+  - `schemas.py`: `WaveformRequest` supporting 12 waveforms (`sine`, `square`, `triangle`, `sawtooth`, `single_pulse`, `pulse_train`, `step`, `ramp`, `impulse`, `half_wave`, `full_wave`, `three_phase`) with `ABC`/`ACB` sequence support and limit checks (`422 LIMIT_EXCEEDED` / `VALIDATION_ERROR`, excluding PWM/switching/composite modes).
+  - `logic.py`: Vectorized NumPy waveform synthesis, trapezoidal RMS/mean/peak-to-peak/crest-factor/form-factor/line-to-line-RMS metrics, narrow-pulse Dirac approximation with `IMPULSE_NUMERICAL_APPROXIMATION` warning, `type: "waveform"` plot series (3 overlaid traces for three-phase), and `waveform-metrics` summary table.
+  - `router.py`: Mounted `POST /api/v1/signals/waveform` executing in `execution_pool_manager.execute_sync` and registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/waveform/`):**
+  - `frontend/src/api/waveform.ts` & `frontend/src/api/types.ts`: Added Waveform API client and TypeScript interfaces.
+  - `useWaveformCalculation.ts`: Draft persistence in `localStorage` and request builder (`buildWaveformRequest`).
+  - `WaveformPlot.tsx`, `WaveformResultsTable.tsx`, & `WaveformPage.tsx`: Grouped waveform selector, contextual parameter controls, multi-trace Plotly display, KaTeX waveform definition box, metrics grid (including `Line-to-Line RMS` for three-phase), and measurements table mounted at `/signals/waveform` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.12) and generated `contracts/fixtures/waveform_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 191/191 tests passing (`test_waveform_logic.py`, `test_waveform_reference.py`, `test_waveform_api.py`, `test_waveform_contract.py`).
+  - Frontend: 40/40 tests passing (`waveform.test.ts` across 15 test files) and `npm --prefix frontend run build` succeeds.
+
+---
+
+## 19. Phase 14: Signals Calculator 7 — Differential Equation Solver (`signals.differential-equation`)
+
+### What Was Built
+- **Backend Module (`backend/app/calculators/signals/differential_equation/`):**
+  - `metadata.py`: Registered `id: "signals.differential-equation"`, endpoint `"/signals/differential-equation"`, `mode_field: "solution_type"`, modes `symbolic` (`sync`) and `numerical` (`async`).
+  - `schemas.py`: Discriminated `OdeInput` (`linear` order 1–6 with `lhs_coefficients`, forcing presets/expression, `initial_conditions`; or safe single-variable 1st/2nd-order `text` ODE parser `_parse_and_validate_text_ode` rejecting order $> 2$ and systems of ODEs before async queueing), enforcing `422 LIMIT_EXCEEDED` / `VALIDATION_ERROR`.
+  - `logic.py`: Attempts closed-form SymPy `dsolve` in `symbolic` mode with automatic fallback to adaptive `scipy.integrate.solve_ivp` (RK45 / Radau stiff fallback) and `SYMBOLIC_FALLBACK_TO_NUMERICAL` warning; estimates `t_end` from slowest characteristic decay root (`~5/tau`) for linear ODEs or uses fixed `+10s` default (`DEFAULT_HORIZON_USED`); supports optional derivative trajectory `dy_dt`, impulse narrow-pulse warning (`IMPULSE_NUMERICAL_APPROXIMATION`), and characteristic roots table.
+  - `router.py`: Mounted `POST /api/v1/signals/differential-equation` returning `200 OK` synchronously for `symbolic` and `202 Accepted` (via `job_manager.submit`) for `numerical`, registered in `v1/router.py` and `worker.py`.
+- **Frontend Module (`frontend/src/features/signals/differential_equation/`):**
+  - `frontend/src/api/differentialEquation.ts` & `frontend/src/api/types.ts`: Added Differential Equation API client and request/response types.
+  - `useDifferentialEquationCalculation.ts`: Reuses `useAsyncJob` for 2s polling, manual "Check previous calculation", stale-result detection, and `localStorage` draft persistence.
+  - `DifferentialEquationPlot.tsx`, `DifferentialEquationResultsTable.tsx`, & `DifferentialEquationPage.tsx`: Solution-type & ODE-kind switchers, linear/text builders, KaTeX ODE & analytical solution cards, range-source indicator, characteristic roots table, and Plotly solution plot (with optional `y'(t)` toggle) mounted at `/signals/differential-equation` in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.13) and generated `contracts/fixtures/differential_equation_symbolic_contract_fixture.json` and `contracts/fixtures/differential_equation_numerical_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 201/201 tests passing (`test_differential_equation_logic.py`, `test_differential_equation_reference.py`, `test_differential_equation_api.py`, `test_differential_equation_contract.py`).
+  - Frontend: 42/42 tests passing (`differentialEquation.test.ts` across 16 test files) and `npm --prefix frontend run build` succeeds.
+
+
+
 
 
 
