@@ -18,6 +18,7 @@ import backend.app.calculators.signals.z_transform  # noqa: F401
 import backend.app.calculators.signals.sampling  # noqa: F401
 import backend.app.calculators.signals.waveform  # noqa: F401
 import backend.app.calculators.signals.differential_equation  # noqa: F401
+import backend.app.calculators.circuits.thevenin  # noqa: F401
 
 v1_router = APIRouter(prefix="/api/v1")
 

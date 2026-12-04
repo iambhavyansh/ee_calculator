@@ -15,6 +15,7 @@ import { ZTransformPage } from "@/features/signals/z_transform/ZTransformPage";
 import { SamplingPage } from "@/features/signals/sampling/SamplingPage";
 import { WaveformPage } from "@/features/signals/waveform/WaveformPage";
 import { DifferentialEquationPage } from "@/features/signals/differential_equation/DifferentialEquationPage";
+import { TheveninPage } from "@/features/circuits/thevenin/TheveninPage";
 import { Button } from "@/components/ui/button";
 
 export const router = createBrowserRouter([
@@ -85,6 +86,10 @@ export const router = createBrowserRouter([
       {
         path: "signals/differential-equation",
         element: <DifferentialEquationPage />,
+      },
+      {
+        path: "circuits/thevenin",
+        element: <TheveninPage />,
       },
       {
         path: "*",

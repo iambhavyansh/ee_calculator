@@ -880,3 +880,107 @@ export type DifferentialEquationPostResponse =
   | DifferentialEquationSyncResponse
   | AcceptedJobResponse;
 
+// --- Circuits: Shared Netlist & Thevenin Types ---
+
+export type CircuitMode = "dc" | "ac";
+
+export type CircuitElementType =
+  | "resistor"
+  | "capacitor"
+  | "inductor"
+  | "impedance"
+  | "voltage_source"
+  | "current_source"
+  | "vcvs"
+  | "vccs"
+  | "ccvs"
+  | "cccs";
+
+export interface PolarComplex {
+  magnitude: number;
+  angle_deg: number;
+}
+
+export interface ComplexPhasorValue {
+  rect: ComplexNumber;
+  polar: PolarComplex;
+  latex: string;
+}
+
+export interface CircuitElement {
+  id: string;
+  type: CircuitElementType;
+  node_p: string;
+  node_n: string;
+  value?: number;
+  phase_deg?: number;
+  impedance?: ComplexNumber;
+  ctrl_p?: string;
+  ctrl_n?: string;
+  ctrl_element_id?: string;
+  gain?: number;
+}
+
+export interface CircuitNetlist {
+  mode: CircuitMode;
+  frequency_hz?: number;
+  elements: CircuitElement[];
+}
+
+export interface TheveninRequest {
+  netlist: CircuitNetlist;
+  terminal_nodes?: [string, string];
+  load_element_id?: string;
+}
+
+export interface MaxPowerTransferResult {
+  achievable: boolean;
+  reason: string | null;
+  optimal_load_impedance: ComplexPhasorValue | null;
+  max_power_w: number | null;
+}
+
+export interface LoadAnalysisResult {
+  load_element_id: string;
+  load_impedance: ComplexPhasorValue | null;
+  load_voltage: ComplexPhasorValue;
+  load_current: ComplexPhasorValue;
+  load_active_power_w: number;
+  load_reactive_power_var: number;
+  load_apparent_power_va: number;
+  efficiency_pct: number | null;
+}
+
+export interface TheveninCharacteristicPlotData {
+  rl_values: number[];
+  power_w: number[];
+  voltage_mag_v: number[];
+  peak_rl_ohm: number;
+  peak_power_w: number;
+  operating_rl_ohm: number | null;
+  operating_power_w: number | null;
+  operating_voltage_mag_v: number | null;
+  is_ac: boolean;
+}
+
+export interface TheveninResults {
+  mode: CircuitMode;
+  frequency_hz: number | null;
+  terminals: [string, string];
+  load_element_id: string | null;
+  v_th: ComplexPhasorValue;
+  z_th: ComplexPhasorValue | null;
+  norton_current: ComplexPhasorValue | null;
+  r_th_ohm: number | null;
+  x_th_ohm: number | null;
+  is_open_circuit: boolean;
+  is_short_circuit: boolean;
+  max_power_transfer: MaxPowerTransferResult;
+  load_analysis: LoadAnalysisResult | null;
+  equivalent_expression_latex: string;
+  steps: string[];
+}
+
+export type TheveninResponse = ResponseEnvelope<TheveninResults>;
+
+

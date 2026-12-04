@@ -501,6 +501,25 @@ curl -X POST http://127.0.0.1:8000/api/v1/control/nyquist \
   - Backend: 201/201 tests passing (`test_differential_equation_logic.py`, `test_differential_equation_reference.py`, `test_differential_equation_api.py`, `test_differential_equation_contract.py`).
   - Frontend: 42/42 tests passing (`differentialEquation.test.ts` across 16 test files) and `npm --prefix frontend run build` succeeds.
 
+## 20. Phase 15: Shared MNA Circuit Engine & Circuits Calculator 1 — Thevenin Equivalent (`circuits.thevenin`)
+
+### What Was Built
+- **Shared Circuit / MNA Core (`backend/app/core/circuits/`):**
+  - `schemas.py`: Implemented `CircuitNetlist` (`dc` / `ac` phasor mode with `frequency_hz` validation up to `1e9 Hz`), `CircuitElement` supporting all 10 element types (`resistor`, `capacitor`, `inductor`, `impedance`, `voltage_source`, `current_source`, `vcvs`, `vccs`, `ccvs`, `cccs`), ground node normalization (`"0"`, `"gnd"`, `"ground"` $\to$ `"0"`), and `422 LIMIT_EXCEEDED` / `VALIDATION_ERROR` guards (max 50 elements, max 30 non-ground nodes, parameter magnitudes $\le 10^{12}$).
+  - `mna.py`: Complex DC/AC Modified Nodal Analysis solver `solve_circuit_mna(...)` supporting arbitrary branch-current unknowns for `voltage_source`, `vcvs`, `ccvs`, `inductor`, zero-impedance branches, controlled passive/VCCS/CCCS branches (with order-independent CCCS resolution), and optional port unit test current/voltage injection.
+- **Thevenin Equivalent Backend (`backend/app/calculators/circuits/thevenin/`):**
+  - `metadata.py`, `schemas.py`, `logic.py`, `router.py`: Registered `id: "circuits.thevenin"` (`POST /api/v1/circuits/thevenin`, `sync`). Enforces the exact-one-terminal rule (`terminal_nodes` XOR `load_element_id`), computes `v_th`, `z_th`, `norton_current`, conjugate `max_power_transfer`, full-circuit `load_analysis` when `load_element_id` is supplied, resistive load sweep `thevenin_characteristic` plot, `thevenin-parameters` table, and open/short/negative-resistance/conditioning warnings. Mounted in `backend/app/api/v1/router.py` and `backend/app/core/execution/worker.py`.
+- **Frontend Module (`frontend/src/features/circuits/`):**
+  - `frontend/src/api/types.ts` & `frontend/src/api/thevenin.ts`: Shared circuit/netlist types and `calculateThevenin` API client.
+  - `components/CircuitNetlistEditor.tsx`: Reusable DC/AC element editor for all 10 two-terminal/dependent element types.
+  - `thevenin/` (`useTheveninCalculation.ts`, `TheveninPlot.tsx`, `TheveninResultsTable.tsx`, `TheveninPage.tsx`): Curated DC/AC/dependent-source presets, port/load mode switcher, KaTeX phasor summary cards, optional load analysis metrics, dual-axis $P_L(R_L)$ and $|V_L|(R_L)$ Plotly plot, step-by-step derivation, and `/circuits/thevenin` route in `frontend/src/app/router.tsx`.
+- **Contract & Fixtures:**
+  - Updated `ee_calculator_api_contract.md` (§13.14) and generated `contracts/fixtures/thevenin_contract_fixture.json`.
+- **Testing & Verification:**
+  - Backend: 220/220 tests passing (`test_mna_engine.py`, `test_thevenin_logic.py`, `test_thevenin_reference.py`, `test_thevenin_api.py`, `test_thevenin_contract.py`).
+  - Frontend: 45/45 tests passing (`thevenin.test.ts` across 17 test files) and `npm --prefix frontend run build` succeeds.
+
+
 
 
 

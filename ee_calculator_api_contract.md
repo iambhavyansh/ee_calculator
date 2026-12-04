@@ -1067,3 +1067,19 @@ schemas are finalized with each calculator's implementation.
 - **Response `plots[0]`:** `id: "ode-solution"`, `type: "ode_solution"`, `data: { t, y, dy_dt? }`.
 - **Response `tables`:** `[characteristic-roots]` for linear ODEs; `[]` otherwise.
 - **Warning codes:** `SYMBOLIC_FALLBACK_TO_NUMERICAL`, `NUMERICAL_APPROXIMATION_WARNING`, `DEFAULT_HORIZON_USED`, `IMPULSE_NUMERICAL_APPROXIMATION`.
+
+### 13.14 `circuits.thevenin` — Thevenin Equivalent Calculator (`POST /api/v1/circuits/thevenin`)
+
+- **Execution:** `sync` (`200 OK`).
+- **Fixture:** `contracts/fixtures/thevenin_contract_fixture.json`.
+- **Request fields & limits:**
+  - `netlist`: Shared `CircuitNetlist` (`mode: "dc" | "ac"`, positive `frequency_hz` in AC `<= 1e9 Hz`, `1..50` `CircuitElement` items, `<= 30` non-ground nodes, reserved ground `"0"` normalized from `"gnd"`/`"ground"`, parameter magnitudes `<= 1e12`).
+    - Supported element types: `resistor`, `capacitor`, `inductor`, `impedance` (`{re, im}`), `voltage_source`, `current_source`, `vcvs`, `vccs`, `ccvs`, `cccs`.
+    - AC sources use RMS phasor magnitudes with `phase_deg`. Current sources, `vccs`, and `cccs` carry positive current from `node_p` to `node_n`.
+  - Port rule (`422 VALIDATION_ERROR`): Provide **exact-one** of `terminal_nodes: [node_pos, node_neg]` (two distinct existing nodes) OR `load_element_id: str` (an existing passive element not referenced as `ctrl_element_id` by any dependent source).
+- **Response `results`:**
+  - `mode`, `frequency_hz`, `terminals`, `load_element_id`, `v_th`, `z_th` (`null` if open circuit), `norton_current` (`null` if short circuit), `r_th_ohm`, `x_th_ohm`, `is_open_circuit`, `is_short_circuit`, `max_power_transfer` (`achievable`, `reason`, `optimal_load_impedance` = $Z_{th}^*$, `max_power_w` = $|V_{th}|^2 / (4 R_{th})$), `load_analysis` (populated when `load_element_id` is supplied: `load_impedance`, `load_voltage`, `load_current`, `load_active_power_w`, `load_reactive_power_var`, `load_apparent_power_va`, `efficiency_pct`), `equivalent_expression_latex`, `steps`.
+- **Response `plots[0]`:** `id: "thevenin_characteristic"`, `type: "line"` (omitted when $R_{th}$ is non-positive, zero, or infinite), `data: { rl_values, power_w, voltage_mag_v, peak_rl_ohm, peak_power_w, operating_rl_ohm, operating_power_w, operating_voltage_mag_v, is_ac }`.
+- **Response `tables[0]`:** `id: "thevenin-parameters"` (`parameter`, `value`, `unit`, `notes`).
+- **Warning codes:** `INFINITE_IMPEDANCE_OPEN_CIRCUIT`, `ZERO_IMPEDANCE_SHORT_CIRCUIT`, `NEGATIVE_EQUIVALENT_RESISTANCE`, `CONDITION_NUMBER_HIGH`.
+
